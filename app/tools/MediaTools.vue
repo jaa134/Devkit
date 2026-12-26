@@ -395,7 +395,10 @@
       </div>
       <details v-if="files.length">
         <summary>Files · {{ files.length }}</summary>
-        <div class="scroll">
+        <div
+          tabindex="0"
+          class="scroll"
+        >
           <p
             v-for="(file, i) in files"
             :key="i"

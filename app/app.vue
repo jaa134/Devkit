@@ -1,5 +1,7 @@
 <script setup lang="ts">
   import {
+    ArrowLeft,
+    Layers,
     LayoutGrid,
     SlidersHorizontal,
     Star,
@@ -18,7 +20,7 @@
     SearchX,
     Bookmark,
   } from "@lucide/vue";
-  import { categories, categoryKeys, tools } from "~~/lib/catalog";
+  import { latest, categories, categoryKeys, tools } from "~~/lib/catalog";
 
   const {
     favorites,
@@ -90,6 +92,7 @@
 
   const primary = [
     { id: "all", icon: LayoutGrid },
+    { id: "new", icon: Layers },
     { id: "favorites", icon: Star },
     { id: "recent", icon: History },
   ];
@@ -162,7 +165,11 @@
             :size="19"
           />{{ pages[id]
           }}<span
-            v-if="id === 'favorites' && favorites.length"
+            v-if="id === 'new'"
+            class="nav-count new-count"
+            >{{ latest.size }}</span
+          ><span
+            v-else-if="id === 'favorites' && favorites.length"
             class="nav-count"
             >{{ favorites.length }}</span
           >

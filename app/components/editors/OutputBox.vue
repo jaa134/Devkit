@@ -32,6 +32,8 @@
     </div>
     <pre
       v-if="small"
+      tabindex="0"
+      :aria-label="title || 'Output'"
       class="code-block"
       >{{ text || "—" }}</pre>
     <div

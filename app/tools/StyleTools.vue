@@ -166,7 +166,7 @@
           <label
             v-for="key in ['x', 'y', 'blur', 'spread', 'opacity'] as const"
             :key="key"
-            >{{ key.toUpperCase() }} · {{ l[key] }}{{ key === "opacity" ? "%" : "px" }}
+            >{{ key[0]!.toUpperCase() + key.slice(1) }} · {{ l[key] }}{{ key === "opacity" ? "%" : "px" }}
             <input
               v-model.number="l[key]"
               type="range"
@@ -231,7 +231,7 @@
         <label
           v-for="key in ['columns', 'rows', 'gap'] as const"
           :key="key"
-          >{{ key.toUpperCase() }} · {{ grid[key] }}{{ key === "gap" ? "px" : ""
+          >{{ key[0]!.toUpperCase() + key.slice(1) }} · {{ grid[key] }}{{ key === "gap" ? "px" : ""
           }}<input
             v-model.number="grid[key]"
             type="range"

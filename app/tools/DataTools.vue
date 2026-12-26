@@ -159,7 +159,10 @@
       <label class="inline">Type name<input v-model.trim="name" /></label
       ><span class="note">Fields missing from some array entries become optional.</span>
     </div>
-    <div class="twin">
+    <div
+      class="twin"
+      :class="{ 'pair-inputs': pair }"
+    >
       <EditorBox
         v-model="input"
         :title="id === 'i18n' ? 'Source locale' : 'JSON input'"

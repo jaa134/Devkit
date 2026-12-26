@@ -169,7 +169,10 @@
         Original order
       </button>
     </div>
-    <div class="scroll">
+    <div
+      tabindex="0"
+      class="scroll"
+    >
       <table>
         <thead>
           <tr>

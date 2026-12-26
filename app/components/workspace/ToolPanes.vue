@@ -10,8 +10,27 @@
   const panels = computed(() => (pair.value ? [props.tool, pair.value] : [props.tool]));
   const grid = ref<HTMLElement>();
 
+  // Keep room for a 300px pane and half of the divider.
+  const minSide = 300 + 8;
+  const minimum = ref(30);
+  const portion = computed(() => clamp(props.ratio));
+
+  onMounted(() => {
+    const observer = new ResizeObserver(([box]) => {
+      if (box?.contentRect.width)
+        minimum.value = Math.min(50, Math.max(30, Math.ceil((100 * minSide) / box.contentRect.width)));
+    });
+
+    observer.observe(grid.value!);
+    onBeforeUnmount(() => observer.disconnect());
+  });
+
+  function clamp(value: number) {
+    return Math.max(minimum.value, Math.min(100 - minimum.value, Math.round(value)));
+  }
+
   function resize(value: number) {
-    desk.ratio.value = Math.max(30, Math.min(70, Math.round(value)));
+    desk.ratio.value = clamp(value);
   }
 
   function move(e: PointerEvent) {
@@ -26,12 +45,13 @@
     ref="grid"
     class="workspace-grid"
     :class="{ paired: pair }"
-    :style="{ '--portion': ratio + '%' }"
+    :style="{ '--portion': portion + '%' }"
   >
     <section
       v-for="(item, index) in panels"
       :key="item.id"
       class="tool-pane"
+      :class="item.color"
       :aria-label="item.title"
     >
       <div class="tool-heading">
@@ -42,7 +62,7 @@
             :is="item.icon"
             :size="26"
         /></span>
-        <div>
+        <div class="tool-title">
           <component :is="index ? 'h2' : 'h1'">{{ item.title }}</component>
           <p v-if="!pair">{{ item.description }}</p>
         </div>
@@ -74,15 +94,15 @@
       role="separator"
       aria-label="Resize split panels"
       aria-orientation="vertical"
-      :aria-valuenow="ratio"
-      aria-valuemin="30"
-      aria-valuemax="70"
+      :aria-valuenow="portion"
+      :aria-valuemin="minimum"
+      :aria-valuemax="100 - minimum"
       title="Drag to resize. Double-click to reset."
       @pointerdown="($event.currentTarget as HTMLElement).setPointerCapture($event.pointerId)"
       @pointermove="move"
       @dblclick="resize(50)"
-      @keydown.left.prevent="resize(ratio - 5)"
-      @keydown.right.prevent="resize(ratio + 5)"
+      @keydown.left.prevent="resize(portion - 5)"
+      @keydown.right.prevent="resize(portion + 5)"
       @keydown.home.prevent="resize(30)"
       @keydown.end.prevent="resize(70)"
     />

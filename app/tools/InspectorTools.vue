@@ -44,7 +44,10 @@
         <strong
           >{{ result.selectors[0]?.selector || "Enter a selector" }} {{ result.selectors.length ? "wins" : "" }}</strong
         >
-        <div class="scroll">
+        <div
+          tabindex="0"
+          class="scroll"
+        >
           <table>
             <thead>
               <tr>
@@ -87,7 +90,10 @@
             />Issues only</label
           >
         </div>
-        <div class="scroll">
+        <div
+          tabindex="0"
+          class="scroll"
+        >
           <table>
             <thead>
               <tr>
@@ -129,7 +135,10 @@
             label="Copy report"
           />
         </div>
-        <div class="scroll stack">
+        <div
+          tabindex="0"
+          class="scroll stack"
+        >
           <div
             v-for="(i, n) in result.issues"
             :key="n"

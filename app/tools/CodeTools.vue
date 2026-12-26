@@ -160,7 +160,7 @@
     </div>
     <div
       v-if="id === 'regex'"
-      class="fields"
+      class="fields pattern-flags"
     >
       <label
         >Pattern<input
@@ -265,6 +265,10 @@
 </template>
 
 <style scoped>
+  .bench .fields.pattern-flags {
+    grid-template-columns: minmax(0, 1fr) minmax(75px, 20%);
+  }
+
   iframe,
   .svg-preview {
     width: 100%;
@@ -281,5 +285,15 @@
   }
   .pass {
     color: var(--good);
+  }
+  @container bench (max-width:680px) {
+    iframe,
+    .svg-preview {
+      height: clamp(190px, 32vh, 290px);
+    }
+    .svg-preview img {
+      height: 100%;
+      max-height: calc(32vh - 40px);
+    }
   }
 </style>

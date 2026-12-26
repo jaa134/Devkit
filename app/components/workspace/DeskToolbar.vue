@@ -58,9 +58,11 @@
   >
     <button
       class="back"
+      :aria-label="back"
+      :title="back"
       @click="$emit('back')"
     >
-      <ArrowLeft :size="16" />{{ back }}
+      <ArrowLeft :size="16" /><span>{{ back }}</span>
     </button>
     <div class="desk-actions">
       <button
@@ -176,6 +178,7 @@
     border-color: var(--focus);
   }
   .desk-actions {
+    color: var(--ink);
     margin-left: auto;
   }
   .desk-actions .icon-button {
@@ -191,7 +194,25 @@
     color: var(--accent);
   }
   @media (max-width: 640px) {
+    .tool-nav {
+      gap: 5px;
+    }
+    .tool-nav .back {
+      min-height: 36px;
+      justify-content: center;
+      min-width: 30px;
+    }
+    .tool-nav:not(.split-nav) .back span {
+      display: none;
+    }
+    .desk-actions .icon-button {
+      width: clamp(28px, 9vw, 36px);
+      height: 34px;
+    }
     .desk-actions {
+      gap: 0;
+    }
+    .split-nav .desk-actions {
       order: 3;
       width: 100%;
       margin: 0;

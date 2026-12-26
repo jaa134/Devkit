@@ -74,7 +74,7 @@ test("CSS inspectors account for :where, :is, nested fallbacks and duplicate def
 
 test("two-file routes, social cropping and batch naming preserve original inputs", () => {
   const a = new File(["{}"], "a.json");
-  assert.deepEqual(fileTargets([a, a]), ["diff", "i18n", "schema"]);
+  assert.deepEqual(fileTargets([a, a]), ["diff", "i18n", "schema", "patch"]);
   assert.deepEqual(cover(1200, 600, 500, 500), { x: 300, y: 0, width: 600, height: 600 });
   assert.equal(batchName("hero-{nnn}-{name}", new File([], "A B.png"), 4), "hero-005-A-B");
 });

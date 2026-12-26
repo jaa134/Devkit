@@ -167,7 +167,7 @@
         to the formatted comparison.
       </p>
     </details>
-    <div class="twin">
+    <div class="twin pair-inputs">
       <EditorBox
         v-model="original"
         title="Original"
@@ -219,7 +219,7 @@
             <span class="minus">−{{ diff.counts.removed }} removed</span>
             <span>{{ diff.counts.modified }} modified</span>
           </div>
-          <div class="row">
+          <div class="row diff-actions">
             <label class="inline"
               ><input
                 v-model="only"
@@ -233,23 +233,26 @@
               <option :value="false">Unified</option>
               <option :value="true">Side by side</option>
             </select>
-            <button
-              class="btn"
-              aria-label="Previous change"
-              :disabled="diff.total === 1"
-              @click="jump(-1)"
+            <div
+              v-if="diff.total > 1"
+              class="row jump-controls"
             >
-              <ArrowUp :size="14" />
-            </button>
-            <span class="note">{{ current }} / {{ diff.total }}</span>
-            <button
-              class="btn"
-              aria-label="Next change"
-              :disabled="diff.total === 1"
-              @click="jump(1)"
-            >
-              <ArrowDown :size="14" />
-            </button>
+              <button
+                class="btn"
+                aria-label="Previous change"
+                @click="jump(-1)"
+              >
+                <ArrowUp :size="14" />
+              </button>
+              <span class="note">{{ current }} / {{ diff.total }}</span>
+              <button
+                class="btn"
+                aria-label="Next change"
+                @click="jump(1)"
+              >
+                <ArrowDown :size="14" />
+              </button>
+            </div>
           </div>
         </div>
         <div
@@ -302,8 +305,8 @@
 </template>
 
 <style scoped>
-  .twin :deep(.editor textarea) {
-    min-height: clamp(148px, 22vh, 300px);
+  .row.jump-controls {
+    flex-wrap: nowrap;
   }
   .row select {
     width: auto;
@@ -398,6 +401,26 @@
     box-shadow: inset 3px 0 var(--accent);
   }
   @container bench (max-width:600px) {
+    .bench .row.options {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 5px 10px;
+    }
+    .bench .diff-actions,
+    .bench .jump-controls {
+      gap: 4px;
+    }
+    .diff-actions label.inline {
+      font-size: 12px;
+    }
+    .diff-actions .jump-controls .btn {
+      padding-inline: 6px;
+    }
+    .options label.inline {
+      font-size: 12px;
+      line-height: 1.25;
+    }
+
     .paired {
       min-width: 540px;
     }

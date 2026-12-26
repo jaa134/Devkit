@@ -295,7 +295,7 @@
           <Shuffle :size="16" />Generate palette
         </button>
       </div>
-      <div class="swatches">
+      <div class="swatches editable">
         <div
           v-for="(hex, i) in palette"
           :key="i"
@@ -421,8 +421,18 @@
 
 <style scoped>
   @container bench (max-width: 680px) {
-    .swatches .swatch input[type="color"] {
-      height: 68px;
+    .swatches.editable {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 6px;
+    }
+    .swatches.editable .swatch {
+      grid-template-columns: minmax(32px, 1fr) minmax(120px, 1.5fr) auto;
+      align-items: center;
+      padding: 0;
+      border: 0;
+    }
+    .swatches.editable .swatch input[type="color"] {
+      height: 36px;
     }
     .swatches .swatch {
       gap: 6px;

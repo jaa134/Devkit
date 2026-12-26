@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { Download, Send } from "@lucide/vue";
+  import { Download, Send, Bookmark } from "@lucide/vue";
   import { download } from "~~/lib/browser";
 
   const { saveAs, routeText } = useWorkspace();
@@ -9,7 +9,7 @@
 </script>
 
 <template>
-  <div class="row">
+  <div class="row output-actions">
     <button
       v-if="file"
       class="btn"
@@ -27,14 +27,16 @@
       aria-label="Keep · Save snippet"
       @click="saveAs(file || title || 'Snippet', text, file)"
     >
-      Keep</button
+      <Bookmark :size="15" /><span>Keep</span></button
     ><CopyButton :text="text" /><button
       v-if="file"
       class="btn"
       :disabled="!text"
+      aria-label="Save"
+      :title="'Download ' + file"
       @click="download(text, file)"
     >
-      <Download :size="15" />Save
+      <Download :size="15" /><span>Save</span>
     </button>
   </div>
 </template>

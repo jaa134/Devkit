@@ -174,4 +174,19 @@
   .stack :deep(.code-block) {
     max-height: 135px;
   }
+  @container bench (max-width:680px) {
+    .symbols {
+      max-height: 156px;
+      grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
+      gap: 5px;
+    }
+    .symbols .btn {
+      height: 40px;
+      padding: 4px;
+    }
+    .sample {
+      height: clamp(96px, 32cqw, 132px);
+      overflow: auto;
+    }
+  }
 </style>

@@ -23,14 +23,14 @@
   border-color: var(--focus);
 }
 .btn.primary {
-  background: #6651cb;
+  background: #6951cf;
   color: white;
   border-color: transparent;
   min-height: 42px;
   padding-inline: 18px;
 }
 .btn.primary:hover:not(:disabled) {
-  background: #563fbc;
+  background: #5e47c1;
   color: white;
 }
 :is(.bench, .preferences) {
@@ -40,6 +40,11 @@
   box-shadow: var(--shadow);
   border-radius: 18px;
   line-height: 1.5;
+}
+.tool-pane .bench {
+  border: 0;
+  box-shadow: none;
+  background: transparent;
 }
 .stack,
 .split,
@@ -82,7 +87,7 @@
 :is(.bench, .preferences) strong,
 :is(.bench, .preferences) summary {
   font-size: 14px;
-  font-weight: 640;
+  font-weight: 600;
 }
 :is(.bench, .preferences) label {
   display: grid;
@@ -92,7 +97,7 @@
 :is(.bench, .preferences) label.inline {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 5px;
   cursor: pointer;
 }
 :is(.bench, .preferences) input:not([type="color"], [type="range"], [type="checkbox"], [type="file"]),
@@ -105,7 +110,7 @@
   padding: 10px 12px;
   font-size: 14px;
   font-weight: 450;
-  border-radius: 9px;
+  border-radius: 7px;
   display: block;
   width: 100%;
   min-width: 0;
@@ -113,16 +118,51 @@
   line-height: 1.5;
 }
 :is(.bench, .preferences) input[type="checkbox"] {
-  height: 16px;
-  width: 16px;
+  width: 24px;
+  height: 24px;
   margin: 0;
+  cursor: pointer;
+  flex: none;
   accent-color: var(--accent);
+  appearance: none;
+  display: grid;
+  place-items: center;
+}
+:is(.bench, .preferences) input[type="checkbox"]::before {
+  content: "";
+  border-radius: 4px;
+  border: 1px solid #747d92;
+  width: 15px;
+  height: 15px;
+  background: var(--bg);
+}
+:is(.bench, .preferences) input[type="checkbox"]:checked::before {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+:is(.bench, .preferences) input[type="checkbox"]:checked::after {
+  content: "";
+  position: absolute;
+  border: solid var(--bg);
+  border-width: 0 2px 2px 0;
+  height: 8px;
+  width: 4px;
+  transform: translateY(-1px) rotate(45deg);
+}
+@media (forced-colors: active) {
+  :is(.bench, .preferences) input[type="checkbox"] {
+    appearance: auto;
+  }
+  :is(.bench, .preferences) input[type="checkbox"]::before,
+  :is(.bench, .preferences) input[type="checkbox"]:checked::after {
+    display: none;
+  }
 }
 :is(.bench, .preferences) input[type="range"] {
   accent-color: var(--accent);
   width: 100%;
-  margin: 4px 0;
-  min-height: 19px;
+  margin: 0;
+  min-height: 26px;
   cursor: pointer;
 }
 :is(.bench, .preferences) input[type="color"] {
@@ -197,9 +237,9 @@
   overflow-wrap: anywhere;
 }
 .drop {
-  border: 1.5px dashed var(--focus);
-  border-radius: 14px;
-  background: color-mix(in srgb, var(--tint) 38%, var(--panel));
+  border: 1px dashed color-mix(in srgb, var(--focus) 75%, var(--line));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--tint) 35%, var(--bg));
   color: var(--accent);
   width: 100%;
   min-height: 300px;
@@ -212,7 +252,8 @@
   pointer-events: none;
 }
 .drop:not(.compact) strong {
-  font-size: 17px;
+  font-size: 16px;
+  color: var(--text);
 }
 .drop:hover {
   background: var(--tint);
@@ -275,7 +316,8 @@
   font-family: var(--mono);
 }
 .metric {
-  border-radius: 12px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
   padding: 18px;
   background: var(--bg);
   color: var(--quiet);

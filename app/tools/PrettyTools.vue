@@ -262,10 +262,12 @@
           <pre
             v-if="colored"
             v-tokens="colored"
+            tabindex="0"
             class="code-block"
           />
           <pre
             v-else
+            tabindex="0"
             class="code-block"
             >{{ result }}</pre>
         </details>
@@ -286,8 +288,8 @@
     border: 1px solid var(--line);
     border-radius: 9px;
   }
-  .formatted {
-    gap: 12px;
+  .bench .formatted {
+    gap: 8px;
   }
   .formatted details {
     background: var(--bg);
@@ -306,5 +308,10 @@
     border-radius: 0 0 9px 9px;
     min-height: 302px;
     max-height: 580px;
+  }
+  @container bench (max-width:680px) {
+    .formatted pre {
+      min-height: 132px;
+    }
   }
 </style>

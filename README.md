@@ -2,9 +2,9 @@
 
 [![Nuxt 4](docs/images/badges/nuxt.svg)](nuxt.config.ts) [![Vue 3](docs/images/badges/vue.svg)](app/app.vue) [![TypeScript](docs/images/badges/typescript.svg)](tsconfig.json) [![Playwright](docs/images/badges/playwright.svg)](playwright.config.ts)
 
-**91 tools for frontend development.** Search eight categories, drop files onto the dashboard or open two tools side by side. The library and editors use a compact, dark layout. Files, colors and code are processed in the browser. The separate Resources page links to 18 external sites.
+**100 tools for frontend development.** Search eight categories, drop files onto the dashboard or open two tools side by side. The library and editors use a compact, dark layout. Files, colors and code are processed in the browser. The separate Resources page links to 18 external sites.
 
-[Run locally](#run-locally) · [Tool guide](docs/tools.md) · [Development](docs/development.md) · [CI](docs/ci.md) · [Hosting](hosting/README.md)
+[Run locally](#run-locally) · [Tool guide](docs/tools.md) · [Design audit](docs/design-audit.md) · [Development](docs/development.md) · [CI](docs/ci.md) · [Hosting](hosting/README.md)
 
 <picture>
   <source media="(max-width: 600px)" srcset="docs/images/devkit-small.webp">

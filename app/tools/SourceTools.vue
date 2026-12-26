@@ -172,7 +172,7 @@
     </p>
     <template v-if="id === 'optimize' && result">
       <strong>{{ summary }}</strong>
-      <div class="twin">
+      <div class="twin comparison">
         <div
           v-for="(image, i) in [input, result]"
           :key="i"
@@ -200,5 +200,17 @@
   }
   .stage img {
     height: 120px;
+  }
+  .bench .twin.comparison {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  @container bench (max-width:680px) {
+    .comparison .stage {
+      min-height: 110px;
+      padding: 8px;
+    }
+    .comparison .stage img {
+      height: 90px;
+    }
   }
 </style>

@@ -390,4 +390,9 @@
   a {
     text-decoration: none;
   }
+  @container bench (max-width:680px) {
+    .bench textarea.qr-text {
+      min-height: 90px;
+    }
+  }
 </style>

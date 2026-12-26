@@ -98,7 +98,10 @@
           {{ total.gzip > budget * 1024 ? "over" : "under" }} budget</span
         >
       </div>
-      <div class="scroll">
+      <div
+        tabindex="0"
+        class="scroll"
+      >
         <table>
           <thead>
             <tr>

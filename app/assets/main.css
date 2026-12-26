@@ -3,15 +3,15 @@
   font-family: "DM Sans Variable", system-ui, sans-serif;
   font-size: 15px;
   color-scheme: dark;
-  --bg: #0e0f12;
-  --panel: #16171b;
+  --bg: #0d0f14;
+  --panel: #171a21;
   --text: #f2f2f4;
-  --quiet: #a0a2ac;
-  --ink: #c2c3ca;
-  --line: #2b2c32;
-  --soft: #222328;
-  --accent: #b2a5ff;
-  --tint: #282539;
+  --quiet: #a6adbd;
+  --ink: #cdd3df;
+  --line: #303540;
+  --soft: #212631;
+  --accent: #b9acff;
+  --tint: #292740;
   --focus: #998bea;
   --good: #60d9b0;
   --bad: #ff90a5;
@@ -19,7 +19,7 @@
   --padding: clamp(28px, 2.7vw, 52px);
   --bar: 68px;
   --max: 1430px;
-  --shadow: 0 2px 4px #28204303, 0 1px 2px #28204304;
+  --shadow: 0 1px 2px #0002;
   --display: "DM Sans Variable", system-ui, sans-serif;
   --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
 }
@@ -130,7 +130,7 @@ aside {
   width: var(--side);
   display: flex;
   flex-direction: column;
-  background: #131418;
+  background: #12151c;
   z-index: 25;
   border-right: 1px solid var(--line);
   padding: 0 16px;
@@ -194,7 +194,14 @@ nav {
 .nav-link kbd {
   margin-left: auto;
 }
+.nav-count.new-count {
+  color: var(--accent);
+  background: var(--tint);
+  padding: 1px 7px;
+  border-radius: 6px;
+}
 .nav-count {
+  font-variant-numeric: tabular-nums;
   font-size: 13px;
   color: var(--quiet);
   font-weight: 480;
@@ -400,7 +407,7 @@ main {
 .tool-card:hover,
 .link-card:hover,
 .focused {
-  background: #1b1c21;
+  background: #1c202a;
   border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
   box-shadow: 0 6px 18px #06040f30;
 }
@@ -773,9 +780,6 @@ dialog::backdrop,
   .eyebrow {
     margin-bottom: 9px;
   }
-  .tool-heading .tool-icon {
-    display: none;
-  }
 }
 @media (max-width: 360px) {
   .cards {
@@ -845,10 +849,10 @@ nav {
   font-size: 13px;
 }
 .searchbox {
-  height: 34px;
+  height: 36px;
 }
 main {
-  padding-block: 19px 36px;
+  padding-block: 16px 36px;
 }
 .section-head {
   margin-bottom: 13px;
@@ -877,8 +881,8 @@ main {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   grid-template-rows: auto 1fr;
-  padding: 13px 14px 14px;
-  gap: 8px 10px;
+  padding: 12px 13px;
+  gap: 7px 10px;
   align-items: center;
 }
 .grid .tool-icon,
@@ -914,7 +918,7 @@ main {
   line-height: 1.4;
 }
 .grid .star {
-  right: 5px;
+  right: 6px;
   top: 10px;
 }
 .star svg {
@@ -946,27 +950,37 @@ main {
 .eyebrow {
   margin-bottom: 10px;
 }
+main:has(.tool-nav) {
+  padding-top: 12px;
+}
 .tool-nav {
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 .tool-nav .back {
+  min-height: 32px;
   margin: 0;
   font-size: 13px;
 }
 .tool-heading {
   gap: 11px;
-  margin-bottom: 17px;
+  padding: 12px 16px;
+  margin-bottom: 0;
+  background: color-mix(in srgb, var(--tone) 3%, var(--panel));
+  border-bottom: 1px solid var(--line);
+  border-radius: inherit;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
 }
 .tool-heading h1 {
-  font-size: 23px;
+  font-size: 21px;
 }
 .tool-heading p {
   margin-top: 2px;
   font-size: 13px;
 }
 .tool-heading .tool-icon {
-  width: 41px;
-  height: 41px;
+  width: 38px;
+  height: 38px;
   border-radius: 10px;
 }
 .tool-heading .tool-icon svg {
@@ -1002,11 +1016,20 @@ main {
   flex-shrink: 0;
 }
 .tool-pane {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  box-shadow: 0 4px 16px #0002;
+  align-self: start;
   min-width: 0;
   scroll-margin-top: calc(var(--bar) + 56px);
 }
 .paired .tool-heading {
-  margin-bottom: 11px;
+  padding: 10px 13px;
+}
+.tool-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .paired .tool-heading :is(h1, h2) {
   font: 620 19px/1.25 var(--display);
@@ -1016,7 +1039,7 @@ main {
   width: 33px;
   height: 33px;
 }
-.paired .tool-icon svg {
+.paired .tool-heading .tool-icon svg {
   width: 18px;
 }
 .close-pane {
@@ -1057,7 +1080,7 @@ main {
 :is(.bench, .preferences) {
   container: bench / inline-size;
   min-width: 0;
-  padding: 18px;
+  padding: 16px;
   border-radius: 11px;
   line-height: 1.4;
 }
@@ -1071,14 +1094,14 @@ main {
   grid-template-columns: minmax(215px, 0.67fr) minmax(0, 1.6fr);
 }
 .bench .control-grid {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(158px, 40%)), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(145px, 40%)), 1fr));
   align-items: center;
 }
 .control-grid > :is(.output, p, .handoff, .btn) {
   grid-column: 1 / -1;
 }
 :is(.bench, .preferences) .fields {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 135px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 126px), 1fr));
   gap: 10px;
 }
 :is(.bench, .preferences) label,
@@ -1175,13 +1198,130 @@ main {
   font: 12px var(--mono);
   color: var(--accent);
 }
+
+.bench :is(summary, button) {
+  min-height: 24px;
+}
+.bench summary {
+  cursor: pointer;
+}
+.bench input:not([type="checkbox"], [type="range"], [type="color"]):enabled:hover,
+.bench textarea:hover,
+.bench select:hover {
+  border-color: #525971;
+}
+.bench :is(input, textarea)::placeholder {
+  color: #9098aa;
+  opacity: 1;
+}
+.bench :is(input[type="number"], .metric, .tag, td) {
+  font-variant-numeric: tabular-nums;
+}
+.bench label {
+  color: var(--ink);
+}
+.bench .btn:not(.primary):not(:hover):not([aria-pressed="true"]),
+.bench .drop.compact:not(:hover) {
+  background: var(--soft);
+}
+.bench .btn.copy:not(:hover):enabled {
+  color: var(--accent);
+}
+.bench :is(.output, .formatted) > .row > strong {
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.bench .row.output-actions {
+  gap: 4px;
+}
+.bench .row.output-actions .btn {
+  padding: 6px 8px;
+  gap: 5px;
+}
+.bench :is(.scroll, .code-block, .tree, .diff) {
+  scrollbar-color: #484f62 var(--bg);
+  scrollbar-width: thin;
+}
+.bench :is(.scroll, .code-block, .tree, .diff):focus-visible {
+  outline-offset: 1px;
+}
+.bench .scroll:has(> table) {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.bench tbody tr:hover {
+  background: color-mix(in srgb, var(--soft) 55%, transparent);
+}
+.bench .pair-inputs textarea {
+  min-height: clamp(155px, 26vh, 260px);
+}
+.bench .stage {
+  border-radius: 9px;
+}
+.bench .fields {
+  align-items: end;
+}
+.bench > .stack > label:has(> select, > input[type="range"]) {
+  max-width: 520px;
+}
+.bench > .stack > .fields:has(> label:only-child) {
+  max-width: 520px;
+}
+.bench .stack > .fields .metric {
+  align-self: stretch;
+}
+.bench .control-grid > .color-field:only-child {
+  grid-column: 1/-1;
+}
+
+.bench .fields label.inline {
+  min-height: 34px;
+}
+.bench .image-controls > :is(:not(label), .wide) {
+  grid-column: 1/-1;
+}
+@container bench (max-width: 960px) {
+  .bench .output-actions button.btn:not(.copy) span {
+    display: none;
+  }
+  .bench .output-actions button.btn:not(.copy) {
+    width: 34px;
+    justify-content: center;
+  }
+}
+@container bench (min-width:290px) and (max-width:680px) {
+  .bench .stack.image-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+  }
+  .bench .image-controls > label:only-of-type {
+    grid-column: 1/-1;
+  }
+}
 @container bench (max-width:680px) {
+  .bench .pair-inputs .editor textarea {
+    min-height: 106px;
+  }
+  .bench .stack:not(.editor, .output),
+  .bench .fields,
+  .bench .control-grid {
+    gap: 10px;
+  }
+  .bench .stage {
+    min-height: clamp(170px, 50cqw, 245px);
+  }
+  .bench .metric {
+    padding: 10px;
+  }
+  .bench .btn:not(.primary) {
+    min-height: 34px;
+  }
   :is(.bench, .preferences) .split,
   :is(.bench, .preferences) .twin {
     grid-template-columns: minmax(0, 1fr);
   }
   :is(.bench, .preferences) textarea {
-    min-height: 210px;
+    min-height: clamp(132px, 20vh, 170px);
   }
   :is(.bench, .preferences) .tiny {
     min-height: 88px;
@@ -1247,8 +1387,30 @@ main {
   :is(.bench, .preferences) .drop.compact {
     min-height: 36px;
   }
+  main:has(.tool-nav) {
+    padding-top: 6px;
+  }
+  .tool-nav {
+    margin-bottom: 6px;
+  }
+  .tool-pane .tool-heading {
+    padding: 10px 11px;
+    gap: 9px;
+  }
+  .tool-pane .tool-heading .tool-icon {
+    width: 31px;
+    height: 31px;
+    border-radius: 8px;
+  }
+  .tool-pane .tool-heading .tool-icon svg {
+    width: 17px;
+  }
+  .tool-heading p {
+    font-size: 12px;
+    line-height: 1.35;
+  }
   .tool-heading h1 {
-    font-size: 21px;
+    font-size: 18px;
   }
   .cards.resources {
     grid-template-columns: 1fr;
@@ -1307,7 +1469,7 @@ main {
 }
 
 @media (max-width: 640px) {
-  .tool-pane {
+  .paired .tool-pane {
     scroll-margin-top: calc(var(--bar) + 103px);
   }
 }

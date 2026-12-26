@@ -31,7 +31,10 @@
         :file="mode === 'JSON' ? 'palette.json' : 'palette.css'"
       />
     </div>
-    <pre class="code-block">{{ text }}</pre>
+    <pre
+      class="code-block"
+      tabindex="0"
+      >{{ text }}</pre>
   </div>
 </template>
 

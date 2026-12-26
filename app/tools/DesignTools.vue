@@ -469,6 +469,7 @@
       >
       <div
         v-else-if="id === 'scale'"
+        tabindex="0"
         class="scroll"
       >
         <div
@@ -643,6 +644,12 @@
     color: var(--quiet);
   }
   @container bench (max-width:680px) {
+    .type-row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2px;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
     .even {
       grid-template-columns: 1fr;
     }

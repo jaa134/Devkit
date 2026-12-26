@@ -145,7 +145,7 @@
       v-if="source"
       class="split"
     >
-      <div class="stack">
+      <div class="stack image-controls">
         <label
           >Watermark<select v-model="kind">
             <option>Text</option>

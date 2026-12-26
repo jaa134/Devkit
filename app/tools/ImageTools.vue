@@ -289,7 +289,7 @@
       @file="open"
     />
     <template v-else-if="file">
-      <div class="row apart">
+      <div class="row apart file-details">
         <p class="note">{{ file.name }} · {{ w }} × {{ h }} · {{ readableSize(file.size) }}</p>
         <FileDrop
           compact
@@ -299,7 +299,7 @@
         />
       </div>
       <div class="split">
-        <div class="stack">
+        <div class="stack image-controls">
           <template v-if="id === 'extract'">
             <label
               >Number of colors · {{ count
@@ -323,7 +323,9 @@
             </p>
           </template>
           <template v-else>
-            <label v-if="id === 'resize'"
+            <label
+              v-if="id === 'resize'"
+              class="wide"
               >Social preset<select
                 v-model="preset"
                 @change="applyPreset"
@@ -345,7 +347,9 @@
               Cropped from the center to fit without stretching.
             </p>
             <template v-if="id === 'resize' || id === 'crop'">
-              <label v-if="id === 'crop'"
+              <label
+                v-if="id === 'crop'"
+                class="wide"
                 >Aspect ratio<select
                   v-model="aspect"
                   @change="reset"
@@ -436,7 +440,7 @@
                 </button>
               </div>
             </template>
-            <label
+            <label :class="{ wide: format === 'png' }"
               >Output format<select v-model="format">
                 <option
                   v-if="canWebp"
@@ -485,7 +489,9 @@
                 Target exceeded. Raise the limit or resize the image. The download is {{ readableSize(output.size) }}.
               </p>
             </template>
-            <label v-else-if="format !== 'png'"
+            <label
+              v-else-if="format !== 'png'"
+              :class="{ wide: id === 'compress' }"
               >Quality · {{ quality }}%<input
                 v-model.number="quality"
                 type="range"
@@ -669,5 +675,9 @@
     height: 18px;
     cursor: nwse-resize;
     border: 2px solid white;
+  }
+  .file-details .note {
+    flex: 1;
+    min-width: 100px;
   }
 </style>

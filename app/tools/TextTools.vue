@@ -138,7 +138,7 @@
       />
       <div
         v-if="id === 'count'"
-        class="fields"
+        class="fields stats"
       >
         <div
           v-for="(n, key) in stats"
@@ -156,3 +156,19 @@
     </div>
   </div>
 </template>
+
+<style scoped>
+  @container bench (min-width:300px) and (max-width:680px) {
+    .bench .fields.stats {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+    }
+    .stats .metric {
+      font-size: 12px;
+      padding: 8px;
+    }
+    .stats .metric b {
+      font-size: 18px;
+    }
+  }
+</style>

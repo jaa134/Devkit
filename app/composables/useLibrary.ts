@@ -1,7 +1,8 @@
-import { categoryKeys, categories, tools, resources, type Tool } from "~~/lib/catalog";
+import { latest, categoryKeys, categories, tools, resources, type Tool } from "~~/lib/catalog";
 
 const pages: Record<string, string> = {
   all: "All tools",
+  new: "New tools",
   favorites: "Favorites",
   recent: "Recently used",
   resources: "Resources",
@@ -76,11 +77,13 @@ export function useLibrary(closeSplit: () => boolean, exitFocus: () => void) {
     const items = tools.filter((t) =>
       searching.value
         ? matches([t.title, t.description, t.keywords, categories[t.group].name].join(" "), query.value)
-        : page.value === "favorites"
-          ? favorites.value.includes(t.id)
-          : page.value === "recent"
-            ? recent.value.includes(t.id)
-            : page.value === "all" || page.value === t.group,
+        : page.value === "new"
+          ? latest.has(t.id)
+          : page.value === "favorites"
+            ? favorites.value.includes(t.id)
+            : page.value === "recent"
+              ? recent.value.includes(t.id)
+              : page.value === "all" || page.value === t.group,
     );
 
     if (searching.value && !items.length && query.value.trim().length >= 3) {

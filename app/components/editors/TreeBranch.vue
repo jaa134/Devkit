@@ -109,6 +109,9 @@
     min-width: max-content;
     font: 13px var(--mono);
   }
+  .line button {
+    min-height: 26px;
+  }
   .line button,
   .line b {
     color: var(--accent);

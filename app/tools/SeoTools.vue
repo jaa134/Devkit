@@ -126,7 +126,10 @@
           type="search"
           placeholder="button, aria-checked…"
       /></label>
-      <div class="scroll roles">
+      <div
+        tabindex="0"
+        class="scroll roles"
+      >
         <button
           v-for="[key] in roleList"
           :key="key"
@@ -243,7 +246,7 @@
     </div>
     <div
       v-else
-      class="stack"
+      class="stack meta-fields"
     >
       <label>Page title · {{ title.length }} characters<input v-model="title" /></label>
       <label
@@ -358,5 +361,19 @@
   }
   .result small {
     color: var(--quiet);
+  }
+  @container bench (max-width:680px) {
+    .bench .scroll.roles {
+      max-height: 162px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(134px, 100%), 1fr));
+      gap: 4px;
+    }
+    .roles button {
+      overflow-wrap: anywhere;
+    }
+    .meta-fields .tiny {
+      min-height: 72px;
+    }
   }
 </style>

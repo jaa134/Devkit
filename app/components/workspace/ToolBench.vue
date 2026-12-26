@@ -9,8 +9,21 @@
 
 <template>
   <div class="bench">
+    <LazyRecordTools
+      v-if="['patch', 'jsonlines', 'tablemd'].includes(id)"
+      :id="id"
+    />
+    <LazyPaletteTools
+      v-else-if="['mixer', 'matrix'].includes(id)"
+      :id="id"
+    />
+    <LazyGeometryTools
+      v-else-if="['ratio', 'transform', 'pattern'].includes(id)"
+      :id="id"
+    />
+    <LazyNumberFormatter v-else-if="id === 'intl'" />
     <LazyDataTools
-      v-if="['schema', 'jsonpath', 'zod', 'i18n'].includes(id)"
+      v-else-if="['schema', 'jsonpath', 'zod', 'i18n'].includes(id)"
       :id="id"
     />
     <LazyInspectorTools

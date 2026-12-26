@@ -184,7 +184,10 @@
     >
       {{ refError }}
     </p>
-    <div class="scroll">
+    <div
+      tabindex="0"
+      class="scroll"
+    >
       <table>
         <thead>
           <tr>
@@ -257,7 +260,7 @@
         Rotate
       </button>
     </div>
-    <div class="fields">
+    <div class="fields viewport-size">
       <label
         >Width (px)<input
           v-model.number="width"
@@ -290,7 +293,10 @@
         />
         <p class="note">Static local HTML only. Scripts and remote assets are disabled.</p>
       </div>
-      <div class="scroll checkers">
+      <div
+        tabindex="0"
+        class="scroll checkers"
+      >
         <div
           :style="{
             width: (Math.min(4096, Math.max(120, width)) * zoom) / 100 + 'px',
@@ -497,5 +503,18 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) 32px;
     gap: 6px;
+  }
+  @container bench (max-width:680px) {
+    .bench .fields.viewport-size {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .viewport-size label {
+      font-size: 12px;
+    }
+    .viewport .scroll {
+      height: clamp(220px, 36vh, 330px);
+      border-radius: 8px;
+    }
   }
 </style>

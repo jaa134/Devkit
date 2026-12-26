@@ -87,11 +87,11 @@
             </option>
           </select></label
         >
-        <div class="fields">
+        <div class="fields type-settings">
           <label
             v-for="field in ['size', 'weight', 'line', 'tracking'] as const"
             :key="field"
-            >{{ { size: "Size (px)", weight: "Weight", line: "Line height", tracking: "Spacing (em)" }[field]
+            >{{ { size: "Size (px)", weight: "Weight", line: "Line height", tracking: "Gap (em)" }[field]
             }}<input
               v-model.number="item.style[field]"
               type="number"
@@ -140,8 +140,25 @@
     margin-top: 1em;
     max-width: 62ch;
   }
-  .stack .fields {
-    grid-template-columns: repeat(auto-fit, minmax(94px, 1fr));
+  .stack .fields.type-settings {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 94px), 1fr));
+  }
+  @container bench (max-width:680px) {
+    .stack .fields.type-settings {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .paper {
+      padding: 16px;
+    }
+  }
+  @container bench (min-width: 310px) and (max-width:680px) {
+    .stack .fields.type-settings {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .type-settings label {
+      font-size: 12px;
+    }
   }
   details > div {
     margin-top: 10px;
