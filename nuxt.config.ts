@@ -20,6 +20,14 @@ export default defineNuxtConfig({
   compatibilityDate: "2025-09-01",
   experimental: { payloadExtraction: false },
   devtools: { enabled: false },
+  hooks: {
+    // Load scripts and styles for a tool when its panel opens.
+    "build:manifest"(manifest) {
+      for (const chunk of Object.values(manifest)) {
+        if (!chunk.isEntry) chunk.prefetch = false;
+      }
+    },
+  },
   vite: { worker: { format: "es" } },
   components: [
     { path: "~/components", pathPrefix: false },

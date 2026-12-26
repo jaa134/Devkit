@@ -15,6 +15,11 @@ async function nav(page: Page, text: string) {
   await page.getByRole("navigation").getByRole("button", { name: text }).click();
 }
 
+test("the library does not prefetch tool scripts or styles", async ({ page }) => {
+  await start(page);
+  await expect(page.locator('link[rel="prefetch"]:is([as="script"], [as="style"])')).toHaveCount(0);
+});
+
 test("dark mode only, favorites, recent tools, keyboard search, and resource links", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" });
   await start(page);
