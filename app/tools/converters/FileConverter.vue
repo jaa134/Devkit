@@ -1,6 +1,6 @@
 <script setup lang="ts">
-  import { convertData, formats, type DataFormat } from "~~/lib/convert";
-  import { message } from "~~/lib/browser";
+  import { convertData, formats, type DataFormat } from "~~/lib/converters";
+  import { message } from "~~/lib/shared/files";
 
   const input = ref('[\n  {"name": "Violet", "hex": "#7654F5"},\n  {"name": "Teal", "hex": "#22CCBB"}\n]');
   const from = ref<DataFormat>("JSON");

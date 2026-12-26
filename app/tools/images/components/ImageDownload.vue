@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import { Download } from "@lucide/vue";
-  import { extension } from "~~/lib/images";
-  import { download, readableSize, message } from "~~/lib/browser";
+  import { extension } from "~~/lib/images/canvas";
+  import { download, readableSize, message } from "~~/lib/shared/files";
   import type { ImageExport } from "../useImageExport";
   import type { ImageSource } from "../useImageSource";
 

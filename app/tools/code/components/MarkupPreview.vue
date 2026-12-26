@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { safePreview } from "~~/lib/code";
+  import { safePreview } from "~~/lib/code/format";
 
   const { html } = defineProps<{ html: string }>();
   const preview = computed(() => safePreview(html));

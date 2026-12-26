@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { tileStyle } from "~~/lib/geometry";
+  import { tileStyle } from "~~/lib/css/geometry";
 
   const kind = ref("Grid"),
     size = ref(28),

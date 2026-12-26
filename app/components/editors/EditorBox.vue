@@ -1,6 +1,6 @@
 <script setup lang="ts">
-  import { jsonIssue } from "~~/lib/jsonIssue";
-  import { message } from "~~/lib/browser";
+  import { jsonIssue } from "~~/lib/code/jsonIssue";
+  import { message } from "~~/lib/shared/files";
 
   const model = defineModel<string>({ required: true });
 

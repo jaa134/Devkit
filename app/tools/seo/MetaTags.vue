@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { webURL, escaped } from "~~/lib/web";
+  import { webURL, escaped } from "~~/lib/seo";
 
   const { id } = useToolPanel();
   const title = ref("Devkit · Frontend Toolkit");

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { sitemap } from "~~/lib/web";
+  import { sitemap } from "~~/lib/seo";
 
   const input = useTextInput("https://example.com/\nhttps://example.com/tools");
 

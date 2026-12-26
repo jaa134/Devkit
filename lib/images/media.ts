@@ -1,5 +1,5 @@
-import { canvasFor, encode, extension } from "./images";
-import { decodeImage } from "./browser";
+import { canvasFor, encode, extension } from "./canvas";
+import { decodeImage } from "../shared/files";
 import { zipSync, strToU8 } from "fflate";
 
 export type ExportFormat = "png" | "jpeg" | "webp" | "avif" | "auto";

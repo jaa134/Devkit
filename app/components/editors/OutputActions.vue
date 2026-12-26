@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { Download, Send, Bookmark } from "@lucide/vue";
-  import { download } from "~~/lib/browser";
+  import { download } from "~~/lib/shared/files";
 
   const { saveAs, routeText } = useWorkspace();
   const { id } = useToolPanel();

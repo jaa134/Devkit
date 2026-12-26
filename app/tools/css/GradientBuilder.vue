@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { swatchValues } from "~~/lib/transfer";
+  import { swatchValues } from "~~/lib/shared/transfer";
   import { Plus, Trash2 } from "@lucide/vue";
 
   const colors = ref(["#745aff", "#fc709d"]);

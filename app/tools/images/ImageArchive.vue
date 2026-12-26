@@ -1,6 +1,6 @@
 <script setup lang="ts">
-  import { bundle, batchName, type ExportFormat } from "~~/lib/media";
-  import { download, message, readableSize } from "~~/lib/browser";
+  import { bundle, batchName, type ExportFormat } from "~~/lib/images/media";
+  import { download, message, readableSize } from "~~/lib/shared/files";
 
   const { id } = useToolPanel();
   const multiple = id !== "responsive";

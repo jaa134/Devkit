@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import { Trash2, Plus } from "@lucide/vue";
-  import { tokenOutput, type Token } from "~~/lib/design";
-  import { message } from "~~/lib/browser";
+  import { tokenOutput, type Token } from "~~/lib/css/design";
+  import { message } from "~~/lib/shared/files";
 
   const mode = ref("CSS");
 

@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import { Shuffle, LockOpen, Lock, Undo2, Redo2 } from "@lucide/vue";
-  import { swatchValues } from "~~/lib/transfer";
-  import { generateColors, normalizeHex } from "~~/lib/color";
+  import { swatchValues } from "~~/lib/shared/transfer";
+  import { generateColors, normalizeHex } from "~~/lib/colors";
 
   const palette = ref(["#384A8F", "#7862E7", "#CD87F6", "#FF90BB", "#FFC59D"]);
   const locked = ref<boolean[]>([]);

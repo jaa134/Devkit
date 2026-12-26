@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { detectLanguage, languages, samples, generateTypes, prettify } from "../../lib/pretty";
-import { tokenOutput, typeScale } from "../../lib/design";
-import { transformPixels, widths } from "../../lib/media";
-import { parseAgent, sitemap } from "../../lib/web";
-import { mockRows } from "../../lib/markup";
+import { detectLanguage, languages, samples, generateTypes, prettify } from "../../lib/code/pretty";
+import { tokenOutput, typeScale } from "../../lib/css/design";
+import { transformPixels, widths } from "../../lib/images/media";
+import { parseAgent } from "../../lib/browser/agent";
+import { sitemap } from "../../lib/seo";
+import { mockRows } from "../../lib/code/markup";
 
 for (const lang of languages) {
   test(lang + " detection, pretty printing, and compact output", async () => {

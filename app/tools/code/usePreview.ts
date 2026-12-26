@@ -1,5 +1,5 @@
 import type { WatchSource } from "vue";
-import { message } from "~~/lib/browser";
+import { message } from "~~/lib/shared/files";
 
 interface PreviewOptions {
   dependencies?: WatchSource[];

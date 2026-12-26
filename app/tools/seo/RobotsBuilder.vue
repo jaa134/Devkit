@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { webURL } from "~~/lib/web";
+  import { webURL } from "~~/lib/seo";
 
   const allow = ref("/");
   const block = ref("/drafts/");
@@ -56,11 +56,3 @@
     </div>
   </div>
 </template>
-
-<style scoped>
-  @container bench (max-width:680px) {
-    .meta-fields .tiny {
-      min-height: 72px;
-    }
-  }
-</style>

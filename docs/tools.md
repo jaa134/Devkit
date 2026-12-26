@@ -1,6 +1,6 @@
 # Tool guide
 
-[README](../README.md) · [Development](development.md) · [Catalog](../lib/catalog.ts)
+[README](../README.md) · [Development](development.md) · [Catalog](../lib/catalog/index.ts)
 
 Use **⌘ K** on macOS or **Ctrl K** on other platforms to search by tool name, file format or task. Arrow keys move through results and Enter opens the selected tool. Press **?** outside an editor for more shortcuts.
 

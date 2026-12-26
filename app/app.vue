@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { pageTitle } from "~~/lib/library";
+  import { pageTitle } from "~~/lib/catalog/library";
 
   const { active, searching, favorites, page, backPage, go, toggleStar, content } = installLibrary(closeSplit, () => {
     focus.value = false;

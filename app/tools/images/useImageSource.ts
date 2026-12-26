@@ -1,4 +1,4 @@
-import { decodeImage, message } from "~~/lib/browser";
+import { decodeImage, message } from "~~/lib/shared/files";
 
 export type ImageSource = ReturnType<typeof useImageSource>;
 

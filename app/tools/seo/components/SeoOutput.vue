@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { message } from "~~/lib/browser";
+  import { message } from "~~/lib/shared/files";
 
   const { render, title, file } = defineProps<{ render: () => string; title: string; file: string }>();
 

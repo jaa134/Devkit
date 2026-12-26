@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { sortedJsonForDiff } from "../../lib/code";
+import { sortedJsonForDiff } from "../../lib/code/format";
 
 test("JSON diff ignores key order and indentation at every depth", () => {
   const left = '{"z":[{"y":2,"x":1},null],"a":{"b":[],"a":{}}}';

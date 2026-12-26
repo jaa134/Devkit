@@ -67,7 +67,7 @@
       v-if="compound && (expanded || filter)"
       class="branch"
     >
-      <TreeBranch
+      <JsonTreeBranch
         v-for="[key, item] in children.slice(0, filter ? children.length : visible)"
         :key="key"
         :value="item"

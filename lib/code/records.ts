@@ -1,5 +1,5 @@
 import Papa from "papaparse";
-import { prettyJson } from "./code";
+import { prettyJson } from "./format";
 
 type Operation = { op: "remove"; path: string } | { op: "add" | "replace"; path: string; value: unknown };
 

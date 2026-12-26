@@ -1,6 +1,6 @@
 import type { InjectionKey } from "vue";
 import { toolsById } from "~~/lib/catalog";
-import { fileTargets, textTargets } from "~~/lib/transfer";
+import { fileTargets, textTargets } from "~~/lib/shared/transfer";
 
 type Delivery = { id: string; files: File[]; secondary: boolean };
 type Snippet = { title: string; body: string; file?: string };

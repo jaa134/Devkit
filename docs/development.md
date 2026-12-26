@@ -4,27 +4,43 @@
 
 Devkit uses Nuxt 4, Vue 3, TypeScript, npm, plain CSS, local variable fonts and Lucide icons. The library is prerendered at build time. A URL fragment selects the active tool so a static host can serve deep links without rewrites.
 
-| Change                                                 | Source                                                         |
-| ------------------------------------------------------ | -------------------------------------------------------------- |
-| Names, icons, keywords, categories, external resources | [Catalog](../lib/catalog.ts)                                   |
-| Page names, deep links, search and ordering            | [Library functions](../lib/library.ts)                         |
-| Navigation, keyboard controls and display preferences  | [Library state](../app/composables/useLibrary.ts)              |
-| Top-level layout and workspace selection               | [App](../app/app.vue)                                          |
-| Library results, sorting and view controls             | [Library components](../app/components/library/)               |
-| Input controls and file handling                       | [Shared components](../app/components/shared/)                 |
-| Tool IDs and their lazy-loaded views                   | [Tool views](../app/tools/index.ts)                            |
-| Current tab, tool and split pane                       | [Tool panel](../app/composables/useToolPanel.ts)               |
-| File transfers, shortcuts, snippets and copy history   | [Workspace state](../app/composables/useWorkspace.ts)          |
-| Workspace tabs and saved layouts                       | [Workspace tabs](../app/composables/useWorkspaceTabs.ts)       |
-| Drafts, linked results and editor settings             | [Workspace editors](../app/composables/useWorkspaceEditors.ts) |
-| Tool views                                             | [Vue tools](../app/tools/)                                     |
-| Conversion, color, text and image logic                | [Tool functions](../lib/)                                      |
-| Typography, responsive layout and colors               | [Styles](../app/assets/)                                       |
-| Release validation, publishing and live probes         | [Hosting scripts](../hosting/)                                 |
+| Change                                                | Source                                                         |
+| ----------------------------------------------------- | -------------------------------------------------------------- |
+| Names, icons, keywords and categories                 | [Catalog](../lib/catalog/)                                     |
+| Page names, deep links, search and ordering           | [Library functions](../lib/catalog/library.ts)                 |
+| Default order and new tools                           | [Order](../lib/catalog/order.ts)                               |
+| Split-view suggestions and search                     | [Pairings](../lib/catalog/pairings.ts)                         |
+| External resources                                    | [Links](../lib/catalog/resources.ts)                           |
+| Navigation, keyboard controls and display preferences | [Library state](../app/composables/useLibrary.ts)              |
+| Top-level layout and workspace selection              | [App](../app/app.vue)                                          |
+| Library results, sorting and view controls            | [Library components](../app/components/library/)               |
+| Input controls and file handling                      | [Shared components](../app/components/shared/)                 |
+| Tool IDs and their lazy-loaded views                  | [Tool views](../app/tools/index.ts)                            |
+| Current tab, tool and split pane                      | [Tool panel](../app/composables/useToolPanel.ts)               |
+| File transfers, shortcuts, snippets and copy history  | [Workspace state](../app/composables/useWorkspace.ts)          |
+| Workspace tabs and saved layouts                      | [Workspace tabs](../app/composables/useWorkspaceTabs.ts)       |
+| Drafts, linked results and editor settings            | [Workspace editors](../app/composables/useWorkspaceEditors.ts) |
+| Tool views                                            | [Vue tools](../app/tools/)                                     |
+| Conversion, color, text and image logic               | [Tool functions](../lib/)                                      |
+| Typography, responsive layout and colors              | [Styles](../app/assets/)                                       |
+| Release validation, publishing and live probes        | [Hosting scripts](../hosting/)                                 |
 
 ## Component organization
 
-Look in [app/tools](../app/tools/) for the interface of a particular tool. Keep parts specific to a feature in its own folder, such as [image components](../app/tools/images/components/) and [palette controls](../app/tools/colors/components/). Put the app layout and controls that serve multiple features in [app/components](../app/components/).
+Start with the tool ID in the URL. For `#resize`, look up `resize` in the [view registry](../app/tools/index.ts). It opens [ImageResizer.vue](../app/tools/images/ImageResizer.vue).
+
+| What you’re changing               | Where it belongs                  | Example                                                               |
+| ---------------------------------- | --------------------------------- | --------------------------------------------------------------------- |
+| One tool’s interface               | `app/tools/<feature>/`            | [ImageResizer](../app/tools/images/ImageResizer.vue)                  |
+| A control specific to that feature | `app/tools/<feature>/components/` | [DimensionFields](../app/tools/images/components/DimensionFields.vue) |
+| State shared within one feature    | Beside its views                  | [useImageDimensions](../app/tools/images/useImageDimensions.ts)       |
+| Reusable calculations              | `lib/`                            | [Image functions](../lib/images/canvas.ts)                            |
+
+The library groups tools by how people find them. The code groups tools by the parts they share. For example, [Image to Palette](../app/tools/images/ImagePalette.vue) uses the image uploader and appears under Colors.
+
+### App components
+
+Use [app/components](../app/components/) for the app shell and controls used by multiple features. For example, both Palette Generator and Image to Palette use [PaletteExport](../app/components/shared/PaletteExport.vue).
 
 | Folder                                    | Responsibilities                              | Examples                                                  |
 | ----------------------------------------- | --------------------------------------------- | --------------------------------------------------------- |
@@ -37,15 +53,19 @@ Look in [app/tools](../app/tools/) for the interface of a particular tool. Keep 
 
 [Nuxt](../nuxt.config.ts) scans both component roots with `pathPrefix: false`. Use a unique component filename across all folders so templates can refer to it by name without a directory prefix.
 
-The [app shell](../app/app.vue) creates library and workspace state once. Components access it through `useLibrary()` and `useWorkspace()`. [ToolRenderer](../app/components/workspace/ToolRenderer.vue) creates a separate context for each mounted tool. Use `useToolPanel()` to read the active tool ID and tab. The panel key keeps a split pane’s drafts separate from the primary tool’s drafts.
+### State and styles
+
+The [app shell](../app/app.vue) creates library and workspace state once. Components access it through `useLibrary()` and `useWorkspace()`.
+
+[ToolRenderer](../app/components/workspace/ToolRenderer.vue) creates a separate context for each mounted tool. Use `useToolPanel()` to read the active tool ID and tab. The panel key keeps a split pane’s drafts separate from the primary tool’s drafts.
 
 [main.css](../app/assets/main.css) sets the import order. Put shared controls, editor surfaces and tool results in [workbench](../app/assets/workbench/). Use its container queries for changes that depend on pane width. Keep viewport rules in [responsive](../app/assets/responsive/) and tool-specific styles in the corresponding Vue file.
 
 ## Adding a tool
 
-1. Add a unique, stable ID to the [catalog](../lib/catalog.ts). Favorites, history and deep links use it.
+1. Choose a stable ID in the matching [catalog category](../lib/catalog/), such as [images](../lib/catalog/images.ts). Favorites, history and deep links use it. Unranked tools appear last in Popular.
 2. Choose a view in the appropriate [feature folder](../app/tools/) or add a new one. Put reusable transformations in `lib/`. Keep file contents in memory and load heavy dependencies when a tool opens.
-3. Map the ID to its `Lazy` component from `#components` in [the view registry](../app/tools/index.ts). Several tools can share one view. Type checking catches missing mappings and misspelled IDs.
+3. Map the ID to a lazy import with `defineAsyncComponent` in the [view registry](../app/tools/index.ts). Several tools can share one view. Type checking catches missing mappings and misspelled IDs.
 4. Add [unit tests](../tests/unit/) for the transformation and [browser tests](../tests/e2e/) for the controls. Check the tool on its own and alongside another tool in split view.
 
 ## Local data and offline mode

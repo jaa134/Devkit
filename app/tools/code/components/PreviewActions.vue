@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { Download } from "@lucide/vue";
-  import { download } from "~~/lib/browser";
+  import { download } from "~~/lib/shared/files";
 
   defineProps<{ input: string; extension: string }>();
 </script>

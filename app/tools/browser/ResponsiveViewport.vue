@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { safePreview } from "~~/lib/code";
+  import { safePreview } from "~~/lib/code/format";
 
   const input = useTextInput(`<style>
  .grid{display:grid;gap:12px;grid-template-columns:repeat(2,1fr)}

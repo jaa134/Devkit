@@ -1,7 +1,7 @@
 <script setup lang="ts">
-  import { canvasFor, encode } from "~~/lib/images";
-  import { decodeImage, download, message } from "~~/lib/browser";
-  import { baseName } from "~~/lib/media";
+  import { canvasFor, encode } from "~~/lib/images/canvas";
+  import { decodeImage, download, message } from "~~/lib/shared/files";
+  import { baseName } from "~~/lib/images/media";
 
   const source = shallowRef<HTMLImageElement>(),
     logo = shallowRef<HTMLImageElement>();

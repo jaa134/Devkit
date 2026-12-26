@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { Download } from "@lucide/vue";
-  import { download, message } from "~~/lib/browser";
+  import { download, message } from "~~/lib/shared/files";
 
   const input = useTextInput("https://developer.mozilla.org/");
   const error = ref("");

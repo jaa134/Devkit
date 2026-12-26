@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { RefreshCw } from "@lucide/vue";
-  import { message } from "~~/lib/browser";
+  import { message } from "~~/lib/shared/files";
 
   const error = ref("");
   const output = ref("");

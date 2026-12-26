@@ -15,7 +15,7 @@
       count.value = 0;
       busy.value = false;
       if (!input.value) return;
-      const worker = new Worker(new URL("../../../lib/regex.worker.ts", import.meta.url), { type: "module" });
+      const worker = new Worker(new URL("../../../lib/code/regex.worker.ts", import.meta.url), { type: "module" });
       busy.value = true;
 
       const timeout = setTimeout(() => {

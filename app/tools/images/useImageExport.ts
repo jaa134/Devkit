@@ -1,5 +1,5 @@
-import { canvasFor, encode, cover, smallestImage, fitImage } from "~~/lib/images";
-import { message } from "~~/lib/browser";
+import { canvasFor, encode, cover, smallestImage, fitImage } from "~~/lib/images/canvas";
+import { message } from "~~/lib/shared/files";
 import type { ImageSource } from "./useImageSource";
 import type { useImageDimensions } from "./useImageDimensions";
 

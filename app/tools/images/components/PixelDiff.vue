@@ -1,6 +1,6 @@
 <script setup lang="ts">
-  import { canvasFor, encode } from "~~/lib/images";
-  import { download, message } from "~~/lib/browser";
+  import { canvasFor, encode } from "~~/lib/images/canvas";
+  import { download, message } from "~~/lib/shared/files";
 
   const props = defineProps<{ before: HTMLImageElement; after: HTMLImageElement }>();
 

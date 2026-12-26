@@ -1,6 +1,6 @@
 <script setup lang="ts">
-  import { download } from "~~/lib/browser";
-  import { baseName } from "~~/lib/media";
+  import { download } from "~~/lib/shared/files";
+  import { baseName } from "~~/lib/images/media";
 
   defineProps<{ file: File; output?: Blob }>();
   const { id } = useToolPanel();

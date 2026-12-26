@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { decodeImage, message } from "~~/lib/browser";
+  import { decodeImage, message } from "~~/lib/shared/files";
 
   const { id } = useToolPanel();
   const files = shallowRef<File[]>([]);

@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import { ArrowLeftRight } from "@lucide/vue";
-  import { fromJsonLines, jsonPatch, markdownTable, toJsonLines } from "~~/lib/records";
-  import { message } from "~~/lib/browser";
+  import { fromJsonLines, jsonPatch, markdownTable, toJsonLines } from "~~/lib/code/records";
+  import { message } from "~~/lib/shared/files";
 
   const { id } = useToolPanel();
   const patch = id === "patch";

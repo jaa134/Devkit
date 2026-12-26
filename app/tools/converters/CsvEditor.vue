@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import Papa from "papaparse";
-  import { message, download } from "~~/lib/browser";
+  import { message, download } from "~~/lib/shared/files";
 
   const raw = ref("Component,Status,Uses\nButton,Ready,42\nDialog,Review,13\nTooltip,Ready,7");
 

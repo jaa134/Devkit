@@ -1,6 +1,6 @@
 <script setup lang="ts">
-  import { vector, asJsx } from "~~/lib/markup";
-  import { formatCode } from "~~/lib/code";
+  import { vector, asJsx } from "~~/lib/code/markup";
+  import { formatCode } from "~~/lib/code/format";
   import { usePreview } from "./usePreview";
 
   const { id } = useToolPanel();

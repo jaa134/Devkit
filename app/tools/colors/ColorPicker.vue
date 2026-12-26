@@ -1,8 +1,8 @@
 <script setup lang="ts">
   import { Pipette } from "@lucide/vue";
-  import { normalizeHex } from "~~/lib/color";
-  import { canvasFor } from "~~/lib/images";
-  import { decodeImage, message } from "~~/lib/browser";
+  import { normalizeHex } from "~~/lib/colors";
+  import { canvasFor } from "~~/lib/images/canvas";
+  import { decodeImage, message } from "~~/lib/shared/files";
 
   const color = ref("#7654F5");
   const error = ref("");

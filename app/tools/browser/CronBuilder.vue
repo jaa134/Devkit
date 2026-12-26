@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import { Cron } from "croner";
   import cronstrue from "cronstrue";
-  import { message } from "~~/lib/browser";
+  import { message } from "~~/lib/shared/files";
 
   const fields = ref(["0", "9", "*", "*", "1-5"]);
   const expression = computed(() => fields.value.map((s) => s.trim()).join(" "));

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-  import { contrast } from "~~/lib/color";
-  import { swatchValues } from "~~/lib/transfer";
+  import { contrast } from "~~/lib/colors";
+  import { swatchValues } from "~~/lib/shared/transfer";
 
   const colors = ref(["#11141C", "#374051", "#A99BFF", "#70DBB9", "#F5F7FC"]);
   const goal = ref(4.5);

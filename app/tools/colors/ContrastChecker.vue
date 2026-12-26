@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { ArrowLeftRight } from "@lucide/vue";
-  import { contrast, contrastSuggestion } from "~~/lib/color";
+  import { contrast, contrastSuggestion } from "~~/lib/colors";
 
   const foreground = ref("#D3C2FF");
   const background = ref("#2D1E51");

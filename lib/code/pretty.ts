@@ -1,4 +1,4 @@
-import { formatCode, prettyJson } from "./code";
+import { formatCode, prettyJson } from "./format";
 
 export const languages = ["JSON", "XML", "HTML", "CSS", "JavaScript", "TypeScript", "SQL", "YAML", "GraphQL"] as const;
 export type Language = (typeof languages)[number];

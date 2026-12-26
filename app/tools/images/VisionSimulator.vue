@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { matrices, transformPixels } from "~~/lib/media";
+  import { matrices, transformPixels } from "~~/lib/images/media";
   import { usePixelPreview } from "./usePixelPreview";
   import { useImageSource } from "./useImageSource";
 

@@ -15,4 +15,4 @@ playwright-report/
 test-results/
 
 # Generated from MDN browser compatibility data
-lib/support.json
+lib/browser/support.json

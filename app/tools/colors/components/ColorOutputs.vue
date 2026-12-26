@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { colorValues } from "~~/lib/color";
+  import { colorValues } from "~~/lib/colors";
 
   const props = defineProps<{ color: string }>();
   const values = computed(() => colorValues(props.color));

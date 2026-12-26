@@ -1,6 +1,6 @@
 <script setup lang="ts">
-  import { specificity } from "~~/lib/inspect";
-  import { message } from "~~/lib/browser";
+  import { specificity } from "~~/lib/code/inspect";
+  import { message } from "~~/lib/shared/files";
 
   const input = useTextInput(".card a:hover\n#app .link\n:where(nav) a\n:is(.card, #main) a");
 

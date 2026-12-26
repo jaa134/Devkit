@@ -1,6 +1,6 @@
 <script setup lang="ts">
-  import { auditHtml } from "~~/lib/inspect";
-  import { message } from "~~/lib/browser";
+  import { auditHtml } from "~~/lib/code/inspect";
+  import { message } from "~~/lib/shared/files";
 
   const input = useTextInput(
     '<main>\n  <h1>Account</h1>\n  <h3>Profile</h3>\n  <img src="avatar.png">\n  <input type="email">\n  <button></button>\n</main>',

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-  import { compareLocales, toZod } from "~~/lib/data";
-  import { message } from "~~/lib/browser";
+  import { compareLocales, toZod } from "~~/lib/code/data";
+  import { message } from "~~/lib/shared/files";
   import type { SchemaDraft } from "@cfworker/json-schema";
 
   const { id } = useToolPanel();
@@ -61,7 +61,7 @@
           } else if (id === "zod") {
             result.value = toZod(value, name.value);
           } else {
-            job = new Worker(new URL("../../../lib/query.worker.ts", import.meta.url), { type: "module" });
+            job = new Worker(new URL("../../../lib/code/query.worker.ts", import.meta.url), { type: "module" });
 
             timeout = setTimeout(() => {
               job?.terminate();

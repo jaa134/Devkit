@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { message } from "~~/lib/browser";
+  import { message } from "~~/lib/shared/files";
   import { usePixelPreview } from "./usePixelPreview";
   import { useImageSource } from "./useImageSource";
 

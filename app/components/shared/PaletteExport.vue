@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { tokenOutput } from "~~/lib/design";
+  import { tokenOutput } from "~~/lib/css/design";
 
   const props = defineProps<{ colors: string[] }>();
   const mode = ref("CSS");

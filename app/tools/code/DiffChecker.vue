@@ -1,8 +1,8 @@
 <script setup lang="ts">
   import { ArrowLeftRight, ArrowUp, ArrowDown, Check } from "@lucide/vue";
-  import { sortedJsonForDiff } from "~~/lib/code";
-  import { compareLines } from "~~/lib/compare";
-  import { message } from "~~/lib/browser";
+  import { sortedJsonForDiff } from "~~/lib/code/format";
+  import { compareLines } from "~~/lib/code/compare";
+  import { message } from "~~/lib/shared/files";
 
   const ignoreKeyOrder = usePreference("diff-ignore-key-order", false);
   const original = ref('{\n  "theme": "dark",\n  "layout": { "gap": 12, "columns": 3 }\n}');

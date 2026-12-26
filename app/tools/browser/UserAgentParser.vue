@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { parseAgent } from "~~/lib/web";
+  import { parseAgent } from "~~/lib/browser/agent";
 
   const input = useTextInput(navigator.userAgent);
   const inspected = computed(() => parseAgent(input.value));

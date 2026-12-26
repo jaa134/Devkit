@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { download, message, readableSize } from "~~/lib/browser";
+  import { download, message, readableSize } from "~~/lib/shared/files";
   // The package export map does not include the WOFF2 binary.
   import wasmUrl from "~~/node_modules/fonteditor-core/woff2/woff2.wasm?url";
 

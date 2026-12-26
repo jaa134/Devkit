@@ -1,4 +1,4 @@
-import type { ToolId } from "./catalog";
+import type { ToolId } from "../catalog";
 
 export function swatchValues(text: string) {
   return [...text.matchAll(/#[\da-f]{6}(?![\da-f])/gi)].map((m) => m[0].toUpperCase());

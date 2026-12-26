@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { gzip } from "fflate";
-  import { message, readableSize } from "~~/lib/browser";
+  import { message, readableSize } from "~~/lib/shared/files";
 
   type Item = { name: string; bytes: number; gzip: number };
 

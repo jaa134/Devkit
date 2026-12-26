@@ -1,5 +1,5 @@
-import { textTargets } from "~~/lib/transfer";
-import { message } from "~~/lib/browser";
+import { textTargets } from "~~/lib/shared/transfer";
+import { message } from "~~/lib/shared/files";
 
 type Output = { text: string; file: string };
 const prefix = "devkit-draft/";

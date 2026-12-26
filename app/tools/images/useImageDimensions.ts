@@ -1,4 +1,4 @@
-import { limit, cropFor } from "~~/lib/images";
+import { limit, cropFor } from "~~/lib/images/canvas";
 import type { ImageSource } from "./useImageSource";
 
 export function useImageDimensions(image: ImageSource, cropping: boolean) {

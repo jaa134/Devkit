@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { readableSize } from "~~/lib/browser";
+  import { readableSize } from "~~/lib/shared/files";
   import type { ImageSource } from "../useImageSource";
 
   const { image } = defineProps<{ image: ImageSource }>();

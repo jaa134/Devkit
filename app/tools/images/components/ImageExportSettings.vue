@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import type { ImageExport } from "../useImageExport";
-  import { extension } from "~~/lib/images";
-  import { readableSize } from "~~/lib/browser";
+  import { extension } from "~~/lib/images/canvas";
+  import { readableSize } from "~~/lib/shared/files";
 
   const { settings, error } = defineProps<{ settings: ImageExport; error: string }>();
 

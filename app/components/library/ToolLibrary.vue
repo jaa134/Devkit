@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { ArrowLeft, ExternalLink, SearchX, Star, History } from "@lucide/vue";
-  import { pageTitle } from "~~/lib/library";
+  import { pageTitle } from "~~/lib/catalog/library";
 
   const {
     results,

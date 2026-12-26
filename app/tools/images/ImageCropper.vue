@@ -2,7 +2,7 @@
   import { useImageSource } from "./useImageSource";
   import { useImageExport } from "./useImageExport";
   import { useImageDimensions } from "./useImageDimensions";
-  import { limit } from "~~/lib/images";
+  import { limit } from "~~/lib/images/canvas";
 
   const image = useImageSource();
   const dimensions = useImageDimensions(image, true);

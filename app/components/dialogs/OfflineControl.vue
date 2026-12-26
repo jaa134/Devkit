@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { message } from "~~/lib/browser";
+  import { message } from "~~/lib/shared/files";
 
   const enabled = ref(false);
   const busy = ref(false);

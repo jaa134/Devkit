@@ -1,6 +1,6 @@
 <script setup lang="ts">
-  import { base64 } from "~~/lib/convert";
-  import { message } from "~~/lib/browser";
+  import { base64 } from "~~/lib/converters";
+  import { message } from "~~/lib/shared/files";
 
   const { id } = useToolPanel();
   const input = useTextInput("");

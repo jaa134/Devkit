@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { tools, categories, resources, toolById, toolsById, isToolId, latest } from "../../lib/catalog";
-import { libraryResults, pageTitle, parseLibraryRoute } from "../../lib/library";
-import { prettyJson, formatCode } from "../../lib/code";
-import { colorValues, contrast, generateColors, scale } from "../../lib/color";
-import { base64, convertData, units } from "../../lib/convert";
-import { cropFor } from "../../lib/images";
+import { splitOptions } from "../../lib/catalog/pairings";
+import { libraryResults, pageTitle, parseLibraryRoute } from "../../lib/catalog/library";
+import { prettyJson, formatCode } from "../../lib/code/format";
+import { colorValues, contrast, generateColors, scale } from "../../lib/colors";
+import { base64, convertData, units } from "../../lib/converters";
+import { cropFor } from "../../lib/images/canvas";
 import { convertCase, slug, entities } from "../../lib/text";
 
 test("routes are unique and reference an existing category", () => {
@@ -32,6 +33,22 @@ test("catalog lookups preserve tab order and ignore unknown tool IDs", () => {
     toolsById(["resize", "obsolete", "json"]).map((tool) => tool.id),
     ["resize", "json"],
   );
+});
+
+test("split choices put the open tool above suggested tools and favorites", () => {
+  const primary = toolById("resize")!;
+  const rows = splitOptions(primary, "json", ["agent"], "");
+  assert.equal(rows.length, tools.length - 1);
+  assert.ok(!rows.some(({ tool }) => tool === primary));
+
+  assert.deepEqual(
+    rows.slice(0, 5).map(({ tool }) => tool.id),
+    ["json", "compress", "crop", "responsive", "agent"],
+  );
+
+  const matches = splitOptions(primary, "json", ["agent"], "  image   crop ");
+  assert.ok(matches.some(({ tool }) => tool.id === "crop"));
+  assert.ok(matches.every((row) => row.section === "Results" && row.tool.id !== "resize"));
 });
 
 test("routes keep a valid return page and fall back to the full library for unknown paths", () => {

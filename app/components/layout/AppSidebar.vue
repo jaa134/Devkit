@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import { Layers, LayoutGrid, Star, History, SlidersHorizontal, X, Keyboard, ShieldCheck } from "@lucide/vue";
   import { latest, categories, categoryKeys, tools } from "~~/lib/catalog";
-  import { pageTitle } from "~~/lib/library";
+  import { pageTitle } from "~~/lib/catalog/library";
 
   const { page, searching, go, menu, favorites, dialog } = useLibrary();
   const { show } = useWorkspace();

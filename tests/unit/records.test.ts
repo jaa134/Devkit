@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { fitRatio, tileStyle } from "../../lib/geometry";
-import { jsonPatch, toJsonLines, fromJsonLines, markdownTable } from "../../lib/records";
-import { fileTargets, textTargets } from "../../lib/transfer";
+import { fitRatio, tileStyle } from "../../lib/css/geometry";
+import { jsonPatch, toJsonLines, fromJsonLines, markdownTable } from "../../lib/code/records";
+import { fileTargets, textTargets } from "../../lib/shared/transfer";
 
 test("patches escape JSON pointers, preserve source values, and remove descending indexes", () => {
   const input = { "a/b~c": [0, 1, 2], old: true };

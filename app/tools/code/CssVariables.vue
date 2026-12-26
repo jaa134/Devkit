@@ -1,6 +1,6 @@
 <script setup lang="ts">
-  import { variables } from "~~/lib/inspect";
-  import { message } from "~~/lib/browser";
+  import { variables } from "~~/lib/code/inspect";
+  import { message } from "~~/lib/shared/files";
 
   const input = useTextInput(
     ":root {\n  --accent: #baabff;\n  --space: 8px;\n}\n.card {\n  --accent: teal;\n  color: var(--accent);\n  background: var(--surface);\n}",

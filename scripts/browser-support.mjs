@@ -32,4 +32,4 @@ function walk(obj, prefix) {
 }
 
 for (const section of ["html", "css", "javascript", "api", "svg"]) walk(data[section], section);
-writeFileSync("lib/support.json", JSON.stringify({ version: data.__meta.version, rows }) + "\n");
+writeFileSync("lib/browser/support.json", JSON.stringify({ version: data.__meta.version, rows }) + "\n");

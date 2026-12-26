@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import { ArrowLeftRight } from "@lucide/vue";
   import { formatHex, interpolate } from "culori";
-  import { swatchValues } from "~~/lib/transfer";
+  import { swatchValues } from "~~/lib/shared/transfer";
 
   const first = ref("#8C76FF"),
     last = ref("#54E6C0");

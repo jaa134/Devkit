@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { prettyJson } from "~~/lib/code";
+  import { prettyJson } from "~~/lib/code/format";
   import { usePreview } from "./usePreview";
 
   const input = useTextInput('{"tool":"Devkit","features":["images","colors","code"],"local":true}');

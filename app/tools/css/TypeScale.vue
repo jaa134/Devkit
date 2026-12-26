@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { typeScale } from "~~/lib/design";
+  import { typeScale } from "~~/lib/css/design";
 
   const base = ref(16);
   const ratio = ref(1.2);

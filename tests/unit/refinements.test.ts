@@ -1,10 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { fitImage } from "../../lib/images";
-import { fileTargets, textTargets, swatchValues } from "../../lib/transfer";
-import { contrast, contrastSuggestion, normalizeHex } from "../../lib/color";
-import { jsonIssue } from "../../lib/jsonIssue";
-import { languageForFile, detectLanguage } from "../../lib/pretty";
+import { fitImage } from "../../lib/images/canvas";
+import { fileTargets, textTargets, swatchValues } from "../../lib/shared/transfer";
+import { contrast, contrastSuggestion, normalizeHex } from "../../lib/colors";
+import { jsonIssue } from "../../lib/code/jsonIssue";
+import { languageForFile, detectLanguage } from "../../lib/code/pretty";
 
 test("JSON locations use textarea offsets even on CRLF input", () => {
   const text = '{\r\n  "x": [1,2,]\r\n}';

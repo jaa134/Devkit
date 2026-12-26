@@ -1,6 +1,6 @@
 <script setup lang="ts">
-  import { fitRatio } from "~~/lib/geometry";
-  import { message } from "~~/lib/browser";
+  import { fitRatio } from "~~/lib/css/geometry";
+  import { message } from "~~/lib/shared/files";
 
   const width = ref(1920),
     height = ref(1080),

@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import { ArrowUpRight } from "@lucide/vue";
   import { tools, categories } from "~~/lib/catalog";
-  import { message } from "~~/lib/browser";
+  import { message } from "~~/lib/shared/files";
 
   const { primary, partner, remember, tabs, editors, notice, mode, show } = useWorkspace();
   const { editor, output, indent } = editors;
@@ -15,7 +15,7 @@
     const target = editor.value;
     if (!target) return;
     const text = target.value;
-    const { prettify, detectLanguage } = await import("~~/lib/pretty");
+    const { prettify, detectLanguage } = await import("~~/lib/code/pretty");
     const result = await prettify(text, detectLanguage(text), indent.value, false);
     if (target === editor.value && target.value === text) target.value = result;
   }

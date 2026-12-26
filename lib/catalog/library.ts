@@ -1,4 +1,4 @@
-import { categories, categoryKeys, latest, resources, toolById, tools, type Category, type Tool } from "./catalog";
+import { categories, categoryKeys, latest, resources, toolById, tools, type Category, type Tool } from "./index";
 
 const sections = {
   all: "All tools",

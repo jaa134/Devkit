@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { compareLines } from "../../lib/compare";
-import { sortedJsonForDiff } from "../../lib/code";
-import { compareLocales, toZod } from "../../lib/data";
-import { specificity, variables } from "../../lib/inspect";
-import { batchName } from "../../lib/media";
-import { cover } from "../../lib/images";
-import { fileTargets } from "../../lib/transfer";
+import { compareLines } from "../../lib/code/compare";
+import { sortedJsonForDiff } from "../../lib/code/format";
+import { compareLocales, toZod } from "../../lib/code/data";
+import { specificity, variables } from "../../lib/code/inspect";
+import { batchName } from "../../lib/images/media";
+import { cover } from "../../lib/images/canvas";
+import { fileTargets } from "../../lib/shared/transfer";
 
 test("diff aligns replacements with inline edits and preserves source line numbers", () => {
   const flags = { spaces: false, casing: false, blank: false };

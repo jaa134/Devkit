@@ -2,7 +2,7 @@
   const version = ref("");
 
   async function load() {
-    const { default: data } = await import("~~/lib/support.json");
+    const { default: data } = await import("~~/lib/browser/support.json");
     version.value = data.version;
     return data.rows;
   }

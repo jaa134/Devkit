@@ -1,7 +1,7 @@
 <script setup lang="ts">
-  import { paint, type Stroke } from "~~/lib/brush";
-  import { canvasFor } from "~~/lib/images";
-  import { transformPixels } from "~~/lib/media";
+  import { paint, type Stroke } from "~~/lib/images/brush";
+  import { canvasFor } from "~~/lib/images/canvas";
+  import { transformPixels } from "~~/lib/images/media";
   import { usePixelPreview } from "./usePixelPreview";
   import { useImageSource } from "./useImageSource";
 

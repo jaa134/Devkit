@@ -1,6 +1,6 @@
 import type { InjectionKey } from "vue";
 import { isToolId, type Tool, type ToolId } from "~~/lib/catalog";
-import { parseLibraryRoute, libraryResults, sortOptions, type LibraryPage } from "~~/lib/library";
+import { parseLibraryRoute, libraryResults, sortOptions, type LibraryPage } from "~~/lib/catalog/library";
 
 function isToolList(value: unknown): value is ToolId[] {
   return Array.isArray(value) && value.every(isToolId);

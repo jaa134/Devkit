@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { headings } from "~~/lib/web";
+  import { headings } from "~~/lib/seo";
 
   const input = useTextInput("<h1>Devkit</h1>\n<h2>Tools</h2>\n<h3>Image tools</h3>\n<h2>Resources</h2>");
   const levels = computed(() => headings(input.value));
@@ -40,6 +40,11 @@
 </template>
 
 <style scoped>
+  .tag {
+    background: var(--bg);
+    padding: 4px 7px;
+    border-radius: 4px;
+  }
   .outline {
     padding-block: 7px;
     border-bottom: 1px solid var(--line);

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-  import { units } from "~~/lib/convert";
-  import { message } from "~~/lib/browser";
+  import { units } from "~~/lib/converters";
+  import { message } from "~~/lib/shared/files";
 
   const error = ref("");
   const output = ref("");

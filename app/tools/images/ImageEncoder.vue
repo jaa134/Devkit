@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import { useImageSource } from "./useImageSource";
   import { useImageExport } from "./useImageExport";
-  import { readableSize } from "~~/lib/browser";
+  import { readableSize } from "~~/lib/shared/files";
 
   const { id } = useToolPanel();
   const image = useImageSource();

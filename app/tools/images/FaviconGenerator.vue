@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import { Download } from "@lucide/vue";
-  import { iconPack } from "~~/lib/images";
-  import { message, download, readableSize } from "~~/lib/browser";
+  import { iconPack } from "~~/lib/images/canvas";
+  import { message, download, readableSize } from "~~/lib/shared/files";
   import { useImageSource } from "./useImageSource";
 
   const image = useImageSource();

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { normalizeHex, scale } from "~~/lib/color";
+  import { normalizeHex, scale } from "~~/lib/colors";
 
   const color = ref("#7654F5");
   const colors = computed(() => scale(color.value));

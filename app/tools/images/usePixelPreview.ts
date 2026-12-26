@@ -1,6 +1,6 @@
 import type { WatchSource } from "vue";
-import { canvasFor, encode } from "~~/lib/images";
-import { message } from "~~/lib/browser";
+import { canvasFor, encode } from "~~/lib/images/canvas";
+import { message } from "~~/lib/shared/files";
 import type { ImageSource } from "./useImageSource";
 
 export function usePixelPreview(

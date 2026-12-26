@@ -1,6 +1,6 @@
 <script setup lang="ts">
   async function load() {
-    const { default: codes } = await import("~~/lib/status.json");
+    const { default: codes } = await import("~~/lib/browser/status.json");
     return Object.entries(codes);
   }
 </script>

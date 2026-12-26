@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { Columns2, ChevronDown, Search, Check, Star } from "@lucide/vue";
-  import { categories, tools, type Tool, type ToolId } from "~~/lib/catalog";
+  import { categories, type Tool } from "~~/lib/catalog";
+  import { splitOptions } from "~~/lib/catalog/pairings";
 
   const props = defineProps<{ primary: Tool; favorites: string[] }>();
   const partner = defineModel<string>({ required: true });
@@ -12,94 +13,7 @@
   const query = ref("");
   const cursor = ref(0);
 
-  const pairings: Partial<Record<ToolId, ToolId[]>> = {
-    patch: ["diff", "json", "schema"],
-    jsonlines: ["tree", "file", "json"],
-    tablemd: ["csv", "markdown", "file"],
-    matrix: ["palette", "contrast", "mixer"],
-    mixer: ["picker", "matrix", "gradient"],
-    ratio: ["resize", "crop", "responsive"],
-    transform: ["animation", "bezier", "shadow"],
-    pattern: ["gradient", "picker", "glass"],
-    intl: ["i18n", "time", "json"],
-    schema: ["json", "tree", "jsonpath"],
-    jsonpath: ["tree", "json", "zod"],
-    zod: ["types", "schema", "mock"],
-    i18n: ["diff", "tree", "json"],
-    diff: ["json", "pretty", "patch", "i18n"],
-    csv: ["file", "tablemd", "json"],
-    icons: ["svg", "component", "optimize"],
-    variables: ["tokens", "contrast", "specificity"],
-    audit: ["html", "headings", "aria"],
-    pretty: ["tree", "types", "diff"],
-    json: ["types", "tree", "file"],
-    tree: ["pretty", "types", "json"],
-    types: ["json", "mock", "pretty"],
-    mock: ["types", "json", "file"],
-    file: ["json", "pretty", "tree"],
-    picker: ["gradient", "contrast", "palette"],
-    palette: ["gradient", "contrast", "matrix", "tokens"],
-    gradient: ["picker", "palette", "contrast"],
-    contrast: ["picker", "palette", "vision"],
-    svg: ["optimize", "component", "picker"],
-    optimize: ["svg", "component", "convert"],
-    compress: ["resize", "crop", "convert"],
-    resize: ["compress", "crop", "responsive"],
-    crop: ["resize", "compress", "extract"],
-    markdown: ["html", "headings", "count"],
-    html: ["viewport", "headings", "jsx"],
-    viewport: ["html", "headings", "support"],
-    tokens: ["palette", "scale", "button"],
-  };
-
-  const rows = computed(() => {
-    const { id, group } = props.primary;
-
-    const preferred =
-      pairings[id] ??
-      tools
-        .filter((t) => t.group === group && t.id !== id)
-        .slice(0, 3)
-        .map((t) => t.id);
-
-    const words = query.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
-
-    return tools
-      .filter((t) => t.id !== id)
-      .map((t) => {
-        const title = t.title.toLowerCase();
-        const content = [title, t.keywords, t.description, categories[t.group].name].join(" ").toLowerCase();
-        const rank = preferred.indexOf(t.id);
-        const favorite = props.favorites.includes(t.id);
-
-        const section = words.length
-          ? "Results"
-          : t.id === partner.value
-            ? "Open now"
-            : rank >= 0
-              ? "Suggested"
-              : favorite
-                ? "Favorites"
-                : "All tools";
-
-        const score = words.length
-          ? words.reduce(
-              (n, w) => n + (title.startsWith(w) ? 0 : title.includes(w) ? 1 : content.includes(w) ? 2 : Infinity),
-              0,
-            )
-          : t.id === partner.value
-            ? -1
-            : rank >= 0
-              ? rank
-              : favorite
-                ? 4
-                : 5;
-
-        return { t, score, section, favorite };
-      })
-      .filter((r) => Number.isFinite(r.score))
-      .sort((a, b) => a.score - b.score || a.t.title.localeCompare(b.t.title, "en"));
-  });
+  const rows = computed(() => splitOptions(props.primary, partner.value, props.favorites, query.value));
 
   function focus() {
     trigger.value?.focus({ preventScroll: true });
@@ -123,7 +37,7 @@
   function choose(index: number) {
     const row = rows.value[index];
     if (!row) return;
-    partner.value = row.t.id;
+    partner.value = row.tool.id;
     dismiss();
   }
 
@@ -198,7 +112,7 @@
         aria-label="Search second tool"
         aria-controls="pair-options"
         :aria-expanded="open"
-        :aria-activedescendant="rows[cursor] ? 'option-' + rows[cursor]?.t.id : undefined"
+        :aria-activedescendant="rows[cursor] ? 'option-' + rows[cursor]?.tool.id : undefined"
         placeholder="Find a second tool…"
         @keydown.down.prevent="step(1)"
         @keydown.up.prevent="step(-1)"
@@ -214,8 +128,8 @@
       class="options"
     >
       <template
-        v-for="({ t, section, favorite }, i) in rows"
-        :key="t.id"
+        v-for="({ tool, section, favorite }, i) in rows"
+        :key="tool.id"
       >
         <div
           v-if="rows[i - 1]?.section !== section"
@@ -225,12 +139,12 @@
           {{ section }}
         </div>
         <button
-          :id="'option-' + t.id"
+          :id="'option-' + tool.id"
           type="button"
           tabindex="-1"
           role="option"
-          :aria-label="t.title + ' ' + categories[t.group].name"
-          :aria-selected="t.id === partner"
+          :aria-label="tool.title + ' ' + categories[tool.group].name"
+          :aria-selected="tool.id === partner"
           :class="{ highlight: cursor === i }"
           @pointermove="cursor = i"
           @mousedown.prevent
@@ -238,14 +152,14 @@
         >
           <span
             class="tool-icon"
-            :class="t.color"
+            :class="tool.color"
             ><component
-              :is="t.icon"
+              :is="tool.icon"
               :size="15"
           /></span>
-          {{ t.title }}
+          {{ tool.title }}
           <Check
-            v-if="t.id === partner"
+            v-if="tool.id === partner"
             class="indicator"
             :size="16"
           />
@@ -257,7 +171,7 @@
           <span
             v-else
             class="category"
-            >{{ categories[t.group].name }}</span
+            >{{ categories[tool.group].name }}</span
           >
         </button>
       </template>

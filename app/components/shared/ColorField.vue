@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { normalizeHex } from "~~/lib/color";
+  import { normalizeHex } from "~~/lib/colors";
 
   const model = defineModel<string>({ required: true });
   defineProps<{ label: string }>();

@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { ArrowUpDown, ChevronDown, Check, LayoutGrid, List } from "@lucide/vue";
-  import { sortOptions } from "~~/lib/library";
+  import { sortOptions } from "~~/lib/catalog/library";
 
   const { page, searching, sortRef, sort, openSort, layout } = useLibrary();
   const sortLabel = computed(() => sortOptions[sort.value]?.label);

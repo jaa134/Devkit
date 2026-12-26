@@ -10,8 +10,8 @@
     generateTypes,
     type Language,
     type Dialect,
-  } from "~~/lib/pretty";
-  import { message, readableSize } from "~~/lib/browser";
+  } from "~~/lib/code/pretty";
+  import { message, readableSize } from "~~/lib/shared/files";
   import "highlight.js/styles/github-dark.css";
 
   const { id } = useToolPanel();
@@ -223,7 +223,7 @@
           aria-label="Search JSON"
         />
         <div class="tree">
-          <TreeBranch
+          <JsonTreeBranch
             v-if="parsed !== undefined"
             :key="input"
             label="$"
