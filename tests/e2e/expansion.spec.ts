@@ -20,7 +20,7 @@ test("pretty printing, tree expansion, split view, and saved snippets", async ({
   await page.getByLabel("Search JSON").fill("primary");
   await expect(page.locator(".tree")).not.toContainText("Palette");
   await page.getByRole("button", { name: "Split view", exact: true }).click();
-  await page.getByRole("option", { name: "Design Token Generator", exact: true }).click();
+  await page.getByRole("listbox").getByRole("option", { name: "Design Token Generator" }).click();
   await expect(page.locator("main .bench")).toHaveCount(2);
   await page.getByRole("button", { name: "Save snippet" }).click();
   await page.getByLabel("Snippet name").fill("Theme");
@@ -141,10 +141,10 @@ test("compact library and color values fit without scrolling on desktop", async 
   await expect(values).toHaveCount(4);
   await expect(values.last()).toBeInViewport();
   await page.getByRole("button", { name: "Split view", exact: true }).click();
-  await page.getByRole("option", { name: "Timestamp Converter", exact: true }).click();
+  await page.getByRole("listbox").getByRole("option", { name: "Timestamp Converter" }).click();
   await expect(page.locator(".bench").last().locator(".inline-value")).toHaveCount(3);
-  await page.getByRole("button", { name: "Change second tool", exact: true }).click();
-  await page.getByRole("option", { name: "Gradient Generator", exact: true }).click();
+  await page.getByRole("button", { name: "Change tool in second panel", exact: true }).click();
+  await page.getByRole("listbox").getByRole("option", { name: "Gradient Generator" }).click();
   await expect(page.locator(".bench").last().locator("pre")).toBeInViewport({ ratio: 1 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1366);
 });

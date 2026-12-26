@@ -24,8 +24,12 @@ test("closing a split by either button or Escape preserves the first editor", as
     if (action === "panel") await page.getByRole("button", { name: "Close Gradient Generator panel" }).click();
 
     if (action === "keyboard") {
-      await page.getByRole("button", { name: "Change second tool" }).click();
-      await expect(page.getByRole("option", { selected: true })).toHaveAccessibleName("Gradient Generator");
+      await page.getByRole("button", { name: "Change tool in second panel" }).click();
+
+      await expect(page.getByRole("listbox").getByRole("option", { selected: true })).toHaveAccessibleName(
+        "Gradient Generator CSS",
+      );
+
       await page.keyboard.press("Escape");
       await expect(page.locator(".bench")).toHaveCount(2);
       await page.keyboard.press("Control+k");

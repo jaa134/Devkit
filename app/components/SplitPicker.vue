@@ -151,7 +151,7 @@
     class="btn split-trigger"
     :aria-expanded="open"
     aria-haspopup="dialog"
-    :aria-label="partner ? 'Change second tool' : 'Split view'"
+    :aria-label="partner ? 'Change tool in second panel' : 'Split view'"
     @click="toggle"
   >
     <Columns2 :size="15" />
@@ -211,7 +211,7 @@
           type="button"
           tabindex="-1"
           role="option"
-          :aria-label="t.title"
+          :aria-label="t.title + ' ' + categories[t.group].name"
           :aria-selected="t.id === partner"
           :class="{ highlight: cursor === i }"
           @pointermove="cursor = i"
