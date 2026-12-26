@@ -1,0 +1,30 @@
+# Developing Devkit
+
+[README](../README.md) · [Tool guide](tools.md) · [CI](ci.md) · [Hosting](../hosting/README.md)
+
+Devkit uses Nuxt 4, Vue 3, TypeScript, npm, plain CSS, local variable fonts and Lucide icons. The library is prerendered at build time. A URL fragment selects the active tool so a static host can serve deep links without rewrites.
+
+| Change                                                 | Source                                            |
+| ------------------------------------------------------ | ------------------------------------------------- |
+| Names, icons, keywords, categories, external resources | [Catalog](../lib/catalog.ts)                      |
+| Search, routes, keyboard controls and preferences      | [Library state](../app/composables/useLibrary.ts) |
+| Sidebar, tool cards and workspace selection            | [App](../app/app.vue)                             |
+| Input controls and file handling                       | [Shared components](../app/components/)           |
+| Tool views                                             | [Vue tools](../app/tools/)                        |
+| Conversion, color, text and image logic                | [Library functions](../lib/)                      |
+| Typography, responsive layout and colors               | [Styles](../app/assets/)                          |
+| Release validation, publishing and live probes         | [Hosting scripts](../hosting/)                    |
+
+## Adding a tool
+
+Choose a unique, stable tool ID in the catalog. Favorites, history and deep links use it. Add the controls to the appropriate tool component and put reusable transformations in `lib/`. Keep file contents in memory. Load large dependencies when the related tool opens. Add samples to [unit tests](../tests/unit/) and exercise interactions in [browser tests](../tests/e2e/).
+
+## Local checks
+
+Run `npm run format` to apply Prettier and the shared ESLint spacing rules. Use `npm run check` to run all standard checks. Deployment tests create temporary local Git remotes. The browser tests serve the existing generated site on port 4387, separate from the manual preview on 4386.
+
+To include the desktop and mobile screenshot comparisons locally, run `DEVKIT_VISUAL=1 npm run test:e2e` after building. Review intended visual changes before updating the baselines with `DEVKIT_VISUAL=1 npm run test:e2e -- --project=visual --update-snapshots`. CI enables visual comparisons automatically.
+
+## Brand files
+
+Edit [favicon.svg](../public/favicon.svg), the [pinned tab icon](../public/icons/pinned-tab.svg) and [web manifest](../public/site.webmanifest) as needed. Run `npm run icons` with Playwright Chromium installed to regenerate the PNGs, multi-size ICO and social preview. Keep the public file list in [verify-release.mjs](../hosting/verify-release.mjs) consistent with the static assets.
