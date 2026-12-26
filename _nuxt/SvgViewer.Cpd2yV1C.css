@@ -1,0 +1,1 @@
+.svg-preview[data-v-f41574fa]{border:1px solid var(--line);border-radius:10px;height:340px;width:100%}.svg-preview img[data-v-f41574fa]{height:290px;width:100%}.error[data-v-f41574fa]{white-space:pre-wrap}@container bench (max-width:680px){.svg-preview[data-v-f41574fa]{height:clamp(190px,32vh,290px)}.svg-preview img[data-v-f41574fa]{height:100%;max-height:calc(32vh - 40px)}}

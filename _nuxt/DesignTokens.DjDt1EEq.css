@@ -1,0 +1,1 @@
+.even[data-v-3e697d74]{grid-template-columns:repeat(2,minmax(0,1fr))}.token[data-v-3e697d74]{align-items:center;display:grid;gap:6px;grid-template-columns:minmax(0,1fr) minmax(0,.8fr) auto}@container bench (max-width:680px){.even[data-v-3e697d74]{grid-template-columns:1fr}}
