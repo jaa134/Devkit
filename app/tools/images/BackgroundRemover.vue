@@ -2,8 +2,6 @@
   import { paint, type Stroke } from "~~/lib/images/brush";
   import { canvasFor } from "~~/lib/images/canvas";
   import { transformPixels } from "~~/lib/images/media";
-  import { usePixelPreview } from "./usePixelPreview";
-  import { useImageSource } from "./useImageSource";
 
   const image = useImageSource();
   const { source, file, error } = toRefs(image);

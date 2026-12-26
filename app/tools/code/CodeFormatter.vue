@@ -1,6 +1,5 @@
 <script setup lang="ts">
   import { formatCode } from "~~/lib/code/format";
-  import { usePreview } from "./usePreview";
 
   const input = useTextInput('const colors=["violet","teal"];function pick(i){return colors[i]}');
   const parser = ref("babel");

@@ -53,6 +53,7 @@
       </label>
     </div>
     <StylePreview
+      variant="flex"
       :styles="styles"
       :items="3"
     />

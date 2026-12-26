@@ -1,6 +1,9 @@
 <script setup lang="ts">
-  const { id } = useToolPanel();
-  const { styles, items = 0 } = defineProps<{ styles: Record<string, string>; items?: number }>();
+  const {
+    variant,
+    styles,
+    items = 0,
+  } = defineProps<{ variant: string; styles: Record<string, string>; items?: number }>();
 
   const css = computed(() =>
     Object.entries(styles)
@@ -13,7 +16,7 @@
   <div class="stack">
     <div
       class="stage"
-      :class="id"
+      :class="variant"
     >
       <div
         class="example"
@@ -24,7 +27,7 @@
           :key="i"
           >{{ i }}</span
         >
-        <template v-if="id === 'clamp'">The quick brown fox jumps over the lazy dog.</template>
+        <slot />
       </div>
     </div>
     <OutputBox

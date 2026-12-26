@@ -1,7 +1,5 @@
 <script setup lang="ts">
   import { matrices, transformPixels } from "~~/lib/images/media";
-  import { usePixelPreview } from "./usePixelPreview";
-  import { useImageSource } from "./useImageSource";
 
   const image = useImageSource();
   const { source, file, error } = toRefs(image);

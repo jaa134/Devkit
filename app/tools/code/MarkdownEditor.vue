@@ -1,6 +1,5 @@
 <script setup lang="ts">
   import { marked } from "marked";
-  import { usePreview } from "./usePreview";
 
   const input = useTextInput(
     "# Frontend notes\n\nWrite **Markdown** here.\n\n- Design the layout\n- Check contrast\n- Test on mobile",

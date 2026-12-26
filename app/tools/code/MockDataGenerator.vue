@@ -1,6 +1,5 @@
 <script setup lang="ts">
   import { mockRows } from "~~/lib/code/markup";
-  import { usePreview } from "./usePreview";
 
   const input = useTextInput('{"id":"id","name":"name","email":"email","active":"boolean","role":["editor","reader"]}');
   const count = ref(10);

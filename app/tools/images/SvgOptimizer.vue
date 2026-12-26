@@ -1,7 +1,6 @@
 <script setup lang="ts">
   import { vector } from "~~/lib/code/markup";
   import { readableSize } from "~~/lib/shared/files";
-  import { usePreview } from "./usePreview";
 
   const input = useTextInput(vector);
   const precision = ref(3);

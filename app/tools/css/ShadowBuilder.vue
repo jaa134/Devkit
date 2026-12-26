@@ -66,7 +66,10 @@
         <Plus :size="15" />Add shadow
       </button>
     </div>
-    <StylePreview :styles="styles" />
+    <StylePreview
+      variant="shadow"
+      :styles="styles"
+    />
   </div>
 </template>
 

@@ -1,3 +1,4 @@
+import { formatCode } from "./format";
 import { html, svg, find, hastToReact } from "property-information";
 
 export const vector =
@@ -45,6 +46,11 @@ export function asJsx(source: string) {
   const nodes = [...template.content.childNodes].filter((n) => n.nodeType === 1 || n.textContent?.trim());
   const body = nodes.map(render).join("");
   return nodes.length === 1 && nodes[0]?.nodeType === 1 ? body : "<>" + body + "</>";
+}
+
+export function reactComponent(source: string, name: string) {
+  const jsx = asJsx(source);
+  return formatCode("export default function " + name + "() {return (" + jsx + ");}", "babel", 2);
 }
 
 export function mockRows(schema: string, n: number) {

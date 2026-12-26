@@ -1,6 +1,4 @@
 <script setup lang="ts">
-  import { usePreview } from "./usePreview";
-
   const input = useTextInput(
     "<style>\n  h1 { color: #bd9fff; }\n</style>\n<h1>Hello, world!</h1>\n<p>Edit the markup to preview it here.</p>",
   );

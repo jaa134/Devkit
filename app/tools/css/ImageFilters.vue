@@ -1,6 +1,4 @@
 <script setup lang="ts">
-  import { useImageSource } from "./useImageSource";
-
   const image = useImageSource();
   const { source, file, error } = toRefs(image);
   const files = computed(() => (file.value ? [file.value] : []));

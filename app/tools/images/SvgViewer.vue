@@ -1,6 +1,4 @@
 <script setup lang="ts">
-  import { usePreview } from "./usePreview";
-
   const input = useTextInput(
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">\n  <rect x="8" y="8" width="104" height="104" rx="28" fill="#8057ef"/>\n  <path d="M43 43 26 60l17 17m34-34 17 17-17 17M66 34 54 86" fill="none" stroke="white" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>\n</svg>',
   );

@@ -25,6 +25,7 @@
       </label>
     </div>
     <StylePreview
+      variant="grid"
       :styles="styles"
       :items="grid.columns * grid.rows"
     />

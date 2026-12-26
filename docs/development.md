@@ -17,7 +17,12 @@ Devkit uses Nuxt 4, Vue 3, TypeScript, npm, plain CSS, local variable fonts and 
 | Input controls and file handling                      | [Shared components](../app/components/shared/)                 |
 | Tool IDs and their lazy-loaded views                  | [Tool views](../app/tools/index.ts)                            |
 | Current tab, tool and split pane                      | [Tool panel](../app/composables/useToolPanel.ts)               |
-| File transfers, shortcuts, snippets and copy history  | [Workspace state](../app/composables/useWorkspace.ts)          |
+| Workspace setup and active panels                     | [Workspace](../app/composables/useWorkspace.ts)                |
+| File and text transfers                               | [Transfers](../app/composables/useWorkspaceTransfers.ts)       |
+| Page-level drag and drop                              | [Drop events](../app/composables/useWorkspaceDrop.ts)          |
+| Keyboard commands and bindings                        | [Shortcuts](../app/composables/useWorkspaceShortcuts.ts)       |
+| Saved items and per-tab copy history                  | [Snippets](../app/composables/useWorkspaceSnippets.ts)         |
+| Browser storage for saved items and preferences       | [Storage](../app/composables/useWorkspaceStorage.ts)           |
 | Workspace tabs and saved layouts                      | [Workspace tabs](../app/composables/useWorkspaceTabs.ts)       |
 | Drafts, linked results and editor settings            | [Workspace editors](../app/composables/useWorkspaceEditors.ts) |
 | Tool views                                            | [Vue tools](../app/tools/)                                     |
@@ -27,20 +32,20 @@ Devkit uses Nuxt 4, Vue 3, TypeScript, npm, plain CSS, local variable fonts and 
 
 ## Component organization
 
-Start with the tool ID in the URL. For `#resize`, look up `resize` in the [view registry](../app/tools/index.ts). It opens [ImageResizer.vue](../app/tools/images/ImageResizer.vue).
+Each tool has one root Vue file in its dashboard category. Start with the tool ID in the URL. For `#resize`, look up `resize` in the [view registry](../app/tools/index.ts). It opens [ImageResizer.vue](../app/tools/images/ImageResizer.vue).
 
-| What you’re changing               | Where it belongs                  | Example                                                               |
-| ---------------------------------- | --------------------------------- | --------------------------------------------------------------------- |
-| One tool’s interface               | `app/tools/<feature>/`            | [ImageResizer](../app/tools/images/ImageResizer.vue)                  |
-| A control specific to that feature | `app/tools/<feature>/components/` | [DimensionFields](../app/tools/images/components/DimensionFields.vue) |
-| State shared within one feature    | Beside its views                  | [useImageDimensions](../app/tools/images/useImageDimensions.ts)       |
-| Reusable calculations              | `lib/`                            | [Image functions](../lib/images/canvas.ts)                            |
+| What you’re changing                | Where it belongs                   | Example                                                               |
+| ----------------------------------- | ---------------------------------- | --------------------------------------------------------------------- |
+| One tool’s interface                | `app/tools/<category>/`            | [ImageResizer](../app/tools/images/ImageResizer.vue)                  |
+| A control specific to that category | `app/tools/<category>/components/` | [DimensionFields](../app/tools/images/components/DimensionFields.vue) |
+| State shared within one category    | Beside its views                   | [useImageDimensions](../app/tools/images/useImageDimensions.ts)       |
+| Reusable calculations               | `lib/`                             | [Image functions](../lib/images/canvas.ts)                            |
 
-The library groups tools by how people find them. The code groups tools by the parts they share. For example, [Image to Palette](../app/tools/images/ImagePalette.vue) uses the image uploader and appears under Colors.
+For example, [Image to Palette](../app/tools/colors/ImagePalette.vue) lives under Colors. It uses the [image uploader](../app/components/shared/ImageWorkspace.vue) and [palette export controls](../app/components/shared/PaletteExport.vue). Each root owns its inputs, options and output.
 
 ### App components
 
-Use [app/components](../app/components/) for the app shell and controls used by multiple features. For example, both Palette Generator and Image to Palette use [PaletteExport](../app/components/shared/PaletteExport.vue).
+Use [app/components](../app/components/) for the app shell and controls used by multiple features.
 
 | Folder                                    | Responsibilities                              | Examples                                                  |
 | ----------------------------------------- | --------------------------------------------- | --------------------------------------------------------- |
@@ -64,8 +69,8 @@ The [app shell](../app/app.vue) creates library and workspace state once. Compon
 ## Adding a tool
 
 1. Choose a stable ID in the matching [catalog category](../lib/catalog/), such as [images](../lib/catalog/images.ts). Favorites, history and deep links use it. Unranked tools appear last in Popular.
-2. Choose a view in the appropriate [feature folder](../app/tools/) or add a new one. Put reusable transformations in `lib/`. Keep file contents in memory and load heavy dependencies when a tool opens.
-3. Map the ID to a lazy import with `defineAsyncComponent` in the [view registry](../app/tools/index.ts). Several tools can share one view. Type checking catches missing mappings and misspelled IDs.
+2. Create one Vue file directly in the matching [category folder](../app/tools/). Share controls and functions where useful. Keep the tool’s behavior in its own root component.
+3. Map the ID to its own lazy import in the [view registry](../app/tools/index.ts). The [registry test](../tests/unit/tool-views.test.ts) checks for missing, reused, misplaced and unregistered components.
 4. Add [unit tests](../tests/unit/) for the transformation and [browser tests](../tests/e2e/) for the controls. Check the tool on its own and alongside another tool in split view.
 
 ## Local data and offline mode

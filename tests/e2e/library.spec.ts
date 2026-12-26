@@ -85,6 +85,20 @@ for (const group of categoryKeys) {
   });
 }
 
+test("case conversion and slug generation keep separate inputs in split view", async ({ page }) => {
+  await start(page, "case");
+  const primary = page.locator(".tool-pane").first();
+  const other = page.locator(".tool-pane").nth(1);
+  await primary.getByLabel("Output case").selectOption("snake_case");
+  await primary.locator("textarea").first().fill("New Project");
+  await page.locator(".split-trigger").click();
+  await page.locator("#option-slug").click();
+  await other.locator("textarea").first().fill("Release Notes");
+  await expect(other.getByLabel("Output", { exact: true })).toHaveValue("release-notes");
+  await expect(primary.getByLabel("Output", { exact: true })).toHaveValue("new_project");
+  await expect(other.getByLabel("Output case")).toHaveCount(0);
+});
+
 test("JSON formatting, invalid input, minifying and editing after search", async ({ page }) => {
   await start(page, "json");
   const editor = page.locator(".editor textarea");

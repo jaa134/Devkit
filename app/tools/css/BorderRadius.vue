@@ -18,6 +18,9 @@
         />
       </label>
     </div>
-    <StylePreview :styles="styles" />
+    <StylePreview
+      variant="radius"
+      :styles="styles"
+    />
   </div>
 </template>

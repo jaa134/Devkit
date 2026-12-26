@@ -3,12 +3,12 @@
   import { extension } from "~~/lib/images/canvas";
   import { download, readableSize, message } from "~~/lib/shared/files";
   import type { ImageExport } from "../useImageExport";
-  import type { ImageSource } from "../useImageSource";
+  import type { ImageSource } from "~/composables/useImageSource";
 
   const { settings, image } = defineProps<{ settings: ImageExport; image: ImageSource }>();
   const { file, error } = toRefs(image);
   const { format, output, choices, bounds, change } = toRefs(settings);
-  const id = settings.id;
+  const { id } = useToolPanel();
 
   function save() {
     if (!output.value || !file.value) return;

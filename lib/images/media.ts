@@ -29,32 +29,28 @@ export function batchName(pattern: string, file: File, index: number) {
   return stem || "image-" + (index + 1);
 }
 
-export async function bundle(
-  files: File[],
-  mode: string,
-  format: ExportFormat,
-  quality: number,
-  size: number,
-  list: string,
-  cols: number,
-  progress: (n: number) => void,
-  pattern = "{name}-{n}",
-  renameOnly = false,
-) {
-  const items: Record<string, Uint8Array> = Object.create(null);
+export type ArchiveOptions =
+  | { mode: "batch"; format: ExportFormat; quality: number; size: number; pattern: string; renameOnly: boolean }
+  | { mode: "responsive"; format: ExportFormat; quality: number; list: string }
+  | { mode: "sprite"; size: number; columns: number };
 
-  let markup = "";
-  const css: string[] = [];
+export async function bundle(files: File[], options: ArchiveOptions, progress: (n: number) => void) {
+  const size = options.mode === "responsive" ? 0 : options.size;
+  const cols = options.mode === "sprite" ? options.columns : 1;
 
   const sprite =
-    mode === "sprite"
+    options.mode === "sprite"
       ? canvasFor(Math.min(files.length, cols) * size, Math.ceil(files.length / cols) * size)
       : undefined;
 
+  const items: Record<string, Uint8Array> = Object.create(null);
+  let markup = "";
+  const css: string[] = [];
+
   for (const [i, file] of files.entries()) {
-    if (mode === "batch" && renameOnly) {
+    if (options.mode === "batch" && options.renameOnly) {
       const ext = file.name.match(/\.[a-z0-9]+$/i)?.[0] || "";
-      const name = batchName(pattern, file, i) + ext;
+      const name = batchName(options.pattern, file, i) + ext;
       if (Object.hasOwn(items, name)) throw Error("Duplicate name. Include {n} in the pattern.");
       items[name] = new Uint8Array(await file.arrayBuffer());
       progress(i + 1);
@@ -67,7 +63,7 @@ export async function bundle(
       const w = image.naturalWidth,
         h = image.naturalHeight;
 
-      if (sprite) {
+      if (options.mode === "sprite" && sprite) {
         const x = (i % cols) * size,
           y = Math.floor(i / cols) * size;
 
@@ -89,8 +85,9 @@ export async function bundle(
             size +
             "px; }",
         );
-      } else {
-        const variants = mode === "responsive" ? widths(list, w) : [Math.min(size || w, w)];
+      } else if (options.mode !== "sprite") {
+        const { format, quality, mode } = options;
+        const variants = mode === "responsive" ? widths(options.list, w) : [Math.min(options.size || w, w)];
         const sources: string[] = [];
 
         for (const width of variants) {
@@ -105,7 +102,7 @@ export async function bundle(
           const blob = await encode(ctx.canvas, format, quality);
 
           const name =
-            (mode === "responsive" ? baseName(file) + "-" + width : batchName(pattern, file, i)) +
+            (mode === "responsive" ? baseName(file) + "-" + width : batchName(options.pattern, file, i)) +
             "." +
             extension(blob);
 

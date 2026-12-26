@@ -1,12 +1,11 @@
 <script setup lang="ts">
-  import { useImageSource } from "./useImageSource";
   import { useImageExport } from "./useImageExport";
   import { useImageDimensions } from "./useImageDimensions";
   import { limit } from "~~/lib/images/canvas";
 
   const image = useImageSource();
   const dimensions = useImageDimensions(image, false);
-  const settings = useImageExport(image, "resize", dimensions);
+  const settings = useImageExport(image, { dimensions });
   const { w, h, bounds, resize, dimension, reset, preset, lock } = dimensions;
 
   const presets = [

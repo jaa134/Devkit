@@ -59,6 +59,10 @@
         Resize the browser window to see the text scale.
       </p>
     </div>
-    <StylePreview :styles="styles" />
+    <StylePreview
+      variant="clamp"
+      :styles="styles"
+      >The quick brown fox jumps over the lazy dog.</StylePreview
+    >
   </div>
 </template>

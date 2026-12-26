@@ -1,11 +1,14 @@
 <script setup lang="ts">
-  import { useImageSource } from "./useImageSource";
   import { useImageExport } from "./useImageExport";
   import { readableSize } from "~~/lib/shared/files";
 
-  const { id } = useToolPanel();
   const image = useImageSource();
-  const settings = useImageExport(image, id === "compress" ? "compress" : "convert");
+
+  const settings = useImageExport(image, {
+    compare: true,
+    initialFormat: (file, lossy) => (file.type === "image/png" ? lossy : "png"),
+  });
+
   const { preview, output } = toRefs(settings);
 </script>
 
@@ -15,6 +18,7 @@
       :settings="settings"
       :error="image.error"
     />
+
     <ImageDownload
       :image="image"
       :settings="settings"

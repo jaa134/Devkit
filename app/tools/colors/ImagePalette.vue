@@ -1,6 +1,5 @@
 <script setup lang="ts">
   import { extractColors } from "~~/lib/images/canvas";
-  import { useImageSource } from "./useImageSource";
 
   const image = useImageSource();
   const count = ref(6);

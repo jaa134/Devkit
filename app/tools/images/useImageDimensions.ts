@@ -1,5 +1,5 @@
 import { limit, cropFor } from "~~/lib/images/canvas";
-import type { ImageSource } from "./useImageSource";
+import type { ImageSource } from "~/composables/useImageSource";
 
 export function useImageDimensions(image: ImageSource, cropping: boolean) {
   const { w, h } = toRefs(image);
@@ -50,5 +50,5 @@ export function useImageDimensions(image: ImageSource, cropping: boolean) {
     if (e.type === "change") input.value = String(rect[key]);
   }
 
-  return { bounds, aspect, lock, preset, reset, resize, dimension, w, h };
+  return { cropping, bounds, aspect, lock, preset, reset, resize, dimension, w, h };
 }

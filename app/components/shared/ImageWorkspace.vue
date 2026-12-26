@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { readableSize } from "~~/lib/shared/files";
-  import type { ImageSource } from "../useImageSource";
+  import type { ImageSource } from "~/composables/useImageSource";
 
   const { image } = defineProps<{ image: ImageSource }>();
   const { source, file, w, h, error, open } = toRefs(image);

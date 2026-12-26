@@ -1,15 +1,17 @@
 import { canvasFor, encode, cover, smallestImage, fitImage } from "~~/lib/images/canvas";
 import { message } from "~~/lib/shared/files";
-import type { ImageSource } from "./useImageSource";
+import type { ImageSource } from "~/composables/useImageSource";
 import type { useImageDimensions } from "./useImageDimensions";
 
 export type ImageExport = ReturnType<typeof useImageExport>;
 
-export function useImageExport(
-  image: ImageSource,
-  id: "compress" | "convert" | "resize" | "crop",
-  dimensions?: ReturnType<typeof useImageDimensions>,
-) {
+interface ExportOptions {
+  dimensions?: ReturnType<typeof useImageDimensions>;
+  compare?: boolean;
+  initialFormat?: (file: File, lossy: "webp" | "jpeg") => string;
+}
+
+export function useImageExport(image: ImageSource, { dimensions, compare = false, initialFormat }: ExportOptions) {
   const { w, h, source, file, error } = toRefs(image);
   const bounds = computed(() => dimensions?.bounds.value ?? { x: 0, y: 0, width: w.value, height: h.value });
   const output = shallowRef<Blob>();
@@ -17,14 +19,11 @@ export function useImageExport(
   const format = ref("png");
   const canWebp = document.createElement("canvas").toDataURL("image/webp").startsWith("data:image/webp");
   const quality = ref(80);
-  const compare = id === "compress" || id === "convert";
   const mode = ref("quality");
   const target = ref(100);
   const resultQuality = ref<number>();
 
-  const budgeted = computed(
-    () => id === "compress" && mode.value === "size" && format.value !== "png" && format.value !== "auto",
-  );
+  const budgeted = computed(() => mode.value === "size" && format.value !== "png" && format.value !== "auto");
 
   const choices = shallowRef<Blob[]>([]);
 
@@ -48,9 +47,7 @@ export function useImageExport(
   watch(file, (next) => {
     if (!next) return;
     const lossy = canWebp ? "webp" : "jpeg";
-    if (id === "compress") format.value = lossy;
-    else if (id === "convert") format.value = next.type === "image/png" ? lossy : "png";
-    else format.value = next.type === "image/jpeg" ? "jpeg" : "png";
+    format.value = initialFormat?.(next, lossy) ?? (next.type === "image/jpeg" ? "jpeg" : "png");
     target.value = Math.max(1, Math.floor((next.size * 0.75) / 1024));
   });
 
@@ -75,7 +72,7 @@ export function useImageExport(
 
         const src = dimensions?.preset.value
           ? cover(w.value, h.value, width, height)
-          : { x, y, width: id === "crop" ? width : w.value, height: id === "crop" ? height : h.value };
+          : { x, y, width: dimensions?.cropping ? width : w.value, height: dimensions?.cropping ? height : h.value };
 
         ctx.drawImage(img, src.x, src.y, src.width, src.height, 0, 0, width, height);
 
@@ -110,7 +107,6 @@ export function useImageExport(
   onUnmounted(clearOutput);
 
   return reactive({
-    id,
     format,
     quality,
     canWebp,

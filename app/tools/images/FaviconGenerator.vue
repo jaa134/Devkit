@@ -2,7 +2,6 @@
   import { Download } from "@lucide/vue";
   import { iconPack } from "~~/lib/images/canvas";
   import { message, download, readableSize } from "~~/lib/shared/files";
-  import { useImageSource } from "./useImageSource";
 
   const image = useImageSource();
   const output = shallowRef<Blob>();

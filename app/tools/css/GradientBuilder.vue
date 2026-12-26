@@ -63,7 +63,10 @@
         <Plus :size="15" />Add color
       </button>
     </div>
-    <StylePreview :styles="styles" />
+    <StylePreview
+      variant="gradient"
+      :styles="styles"
+    />
   </div>
 </template>
 
