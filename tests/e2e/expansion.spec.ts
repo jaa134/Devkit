@@ -39,6 +39,7 @@ test("image transfers preserve crop dimensions and batch archives contain both i
   await page.locator(".bench input[type=file]").setInputFiles("public/social-preview.png");
   await page.getByLabel("Next image tool").selectOption("resize");
   await page.getByRole("button", { name: "Send to" }).click();
+  await expect(page.getByRole("heading", { name: "Image Resizer", exact: true })).toBeVisible();
   await expect(page.getByLabel("Width (px)", { exact: true })).toHaveValue("1024");
   await expect(page.getByLabel("Height (px)", { exact: true })).toHaveValue("512");
   await go(page, "batch");

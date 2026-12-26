@@ -14,7 +14,7 @@
 
   const emit = defineEmits<{ opened: [file: File] }>();
   const locked = useEditorState(model, props.title || "Input");
-  const { numbers, wrap } = useWorkspace().desk;
+  const { numbers, wrap } = useWorkspace().editors;
   const cleared = ref("");
 
   const editor = ref<HTMLTextAreaElement>();

@@ -20,3 +20,21 @@ dialog::backdrop,
   padding: 11px 0;
   border-top: 1px solid var(--line);
 }
+
+.workspace-dialog {
+  width: min(590px, 96vw);
+  max-height: 90dvh;
+}
+.workspace-dialog .dialog-body {
+  padding: 18px;
+  gap: 12px;
+}
+.workspace-dialog .note,
+.workspace-dialog code,
+.workspace-dialog strong {
+  overflow-wrap: anywhere;
+}
+.workspace-dialog .note {
+  color: var(--quiet);
+  font-size: 13px;
+}

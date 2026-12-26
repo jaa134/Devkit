@@ -1,6 +1,6 @@
 <script setup lang="ts">
   defineProps<{ text: string; title?: string; file?: string; small?: boolean; inline?: boolean }>();
-  const { wrap, numbers } = useWorkspace().desk;
+  const { wrap, numbers } = useWorkspace().editors;
   const area = ref<HTMLTextAreaElement>();
 </script>
 

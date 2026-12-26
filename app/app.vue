@@ -5,8 +5,9 @@
     focus.value = false;
   });
 
-  const { partner, desk, primary: current } = installWorkspace(go, () => active.value?.id);
-  const { openTools, focus, fontSize, indent, wrap } = desk;
+  const { partner, tabs, editors, mode, primary: current } = installWorkspace(go, () => active.value?.id);
+  const { openTools, focus } = tabs;
+  const { fontSize, indent, wrap } = editors;
   const splitPicker = ref<{ focus(): void }>();
 
   watch(partner, async (id) => {
@@ -48,14 +49,14 @@
       @click.prevent="content?.focus()"
       >Skip to content</a
     >
-    <LibrarySidebar />
+    <AppSidebar />
     <div class="shell">
       <AppHeader />
       <main
         ref="content"
         tabindex="-1"
       >
-        <DeskToolbar
+        <WorkspaceToolbar
           v-if="(active || openTools.length > 1) && !searching"
           ref="splitPicker"
           :active="active"
@@ -69,11 +70,10 @@
             v-for="tab in openTools"
             :key="tab.id"
           >
-            <ToolPanes
+            <WorkspacePanels
               v-if="tab.id === current"
               :tool="tab"
               :second="partner"
-              :ratio="desk.ratio.value"
               :starred="favorites.includes(tab.id)"
               @toggle="toggleStar(tab)"
               @close="closeSplit"
@@ -84,7 +84,12 @@
       </main>
     </div>
     <ShortcutDialog />
-    <WorkspacePanel />
-    <DeskDialog />
+    <OpenWithDialog />
+    <SavedItemsDialog />
+    <WorkspaceSettingsDialog v-if="mode === 'settings'" />
+    <CommandPaletteDialog
+      v-else-if="mode"
+      :key="mode"
+    />
   </div>
 </template>

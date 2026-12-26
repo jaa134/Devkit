@@ -18,7 +18,7 @@
   const lang = ref<Language | "Auto">(id === "sql" ? "SQL" : "Auto");
   const input = ref(samples[id === "sql" ? "SQL" : "JSON"]);
   const effective = computed(() => (lang.value === "Auto" ? detectLanguage(input.value) : lang.value));
-  const { indent } = useWorkspace().desk;
+  const { indent } = useWorkspace().editors;
   const spaces = ref(indent.value);
   watch(indent, (n) => (spaces.value = n));
   const compact = ref(false);

@@ -18,8 +18,8 @@
     byId = ref(false);
 
   const json = computed(() => ignoreKeyOrder.value || !!ignore.value.trim() || byId.value);
-  const { desk, partner } = useWorkspace();
-  const linked = computed(() => partner.value === "diff" && desk.linked.value);
+  const { editors, partner } = useWorkspace();
+  const linked = computed(() => partner.value === "diff" && editors.linked.value);
   const current = ref(1);
   const view = ref<HTMLElement>();
 

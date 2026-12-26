@@ -4,7 +4,7 @@
   import { pageTitle } from "~~/lib/library";
 
   const { page, searching, go, menu, favorites, dialog } = useLibrary();
-  const { desk } = useWorkspace();
+  const { show } = useWorkspace();
 
   const primary = [
     { id: "all", icon: LayoutGrid },
@@ -22,7 +22,7 @@
 
   function openSettings() {
     menu.value = false;
-    desk.show("settings");
+    show("settings");
   }
 </script>
 

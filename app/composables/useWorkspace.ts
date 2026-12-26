@@ -17,7 +17,16 @@ function createWorkspace(go: (dest: string) => void, active: () => string | unde
   const drag = ref(false);
   const partner = ref("");
   const primary = computed(active);
-  const desk = createDesk(go, primary, partner);
+  const notice = ref("");
+  const mode = ref<"settings" | "tabs" | "actions">();
+  const editors = useWorkspaceEditors(primary, partner, notice);
+  const tabs = useWorkspaceTabs(go, primary, partner, notice, editors.linked);
+
+  function show(next: NonNullable<typeof mode.value>) {
+    notice.value = "";
+    mode.value = next;
+  }
+
   const pending = shallowRef<{ files: File[]; origin?: string; text?: string }>();
   const alongside = ref(false);
   const editing = ref<Snippet>();
@@ -46,7 +55,7 @@ function createWorkspace(go: (dest: string) => void, active: () => string | unde
   function send(id: string, files: File[], side = false) {
     pending.value = undefined;
     const secondary = !!primary.value && id !== primary.value && side;
-    desk.linked.value = false;
+    editors.linked.value = false;
     delivery.value = { id, files, secondary };
     if (secondary) partner.value = id;
     else if (id !== primary.value) go(id + "/all");
@@ -122,6 +131,17 @@ function createWorkspace(go: (dest: string) => void, active: () => string | unde
   }
 
   function key(e: KeyboardEvent) {
+    if (
+      e.shiftKey &&
+      (e.ctrlKey || e.metaKey) &&
+      e.key.toLowerCase() === "p" &&
+      !document.querySelector("dialog[open]")
+    ) {
+      e.preventDefault();
+      show("actions");
+      return;
+    }
+
     if (e.key === "Escape" && pending.value) {
       pending.value = undefined;
       e.stopImmediatePropagation();
@@ -180,7 +200,11 @@ function createWorkspace(go: (dest: string) => void, active: () => string | unde
   });
 
   return {
-    desk,
+    notice,
+    mode,
+    show,
+    tabs,
+    editors,
     delivery,
     partner,
     primary,

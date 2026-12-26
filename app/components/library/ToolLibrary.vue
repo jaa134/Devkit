@@ -37,35 +37,15 @@
     class="cards"
     :class="layout"
   >
-    <article
-      v-for="(t, i) in results.list"
-      :key="t.id"
-      class="tool-card"
-      :class="{ focused: focusIndex === i }"
-    >
-      <button
-        class="open-tool"
-        @click="go(t.id + '/' + backPage)"
-      >
-        <span
-          class="tool-icon"
-          :class="t.color"
-          ><component
-            :is="t.icon"
-            :size="20"
-            :stroke-width="1.7"
-        /></span>
-        <span class="card-copy"
-          ><strong>{{ t.title }}</strong
-          ><span>{{ t.description }}</span></span
-        >
-      </button>
-      <StarButton
-        :tool="t"
-        :saved="favorites.includes(t.id)"
-        @click="toggleStar(t)"
-      />
-    </article>
+    <ToolCard
+      v-for="(tool, i) in results.list"
+      :key="tool.id"
+      :tool="tool"
+      :focused="focusIndex === i"
+      :saved="favorites.includes(tool.id)"
+      @open="go(tool.id + '/' + backPage)"
+      @favorite="toggleStar(tool)"
+    />
   </div>
   <div
     v-else-if="!results.links.length"

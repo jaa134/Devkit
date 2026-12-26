@@ -19,7 +19,7 @@
   const error = ref("");
   const result = ref("");
   const parser = ref("babel");
-  const { indent } = useWorkspace().desk;
+  const { indent } = useWorkspace().editors;
   const indentation = ref(indent.value);
   watch(indent, (n) => (indentation.value = n));
   if (id === "markdown" || id === "html") usePublishedOutput(() => ({ text: result.value, file: "preview.html" }));

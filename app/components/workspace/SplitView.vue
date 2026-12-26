@@ -1,18 +1,12 @@
 <script setup lang="ts">
-  import { X } from "@lucide/vue";
-  import { toolById, type Tool } from "~~/lib/catalog";
-
-  const props = defineProps<{ tool: Tool; second: string; ratio: number; starred: boolean }>();
-  defineEmits<{ close: []; toggle: [] }>();
-  const { desk } = useWorkspace();
-  const pair = computed(() => (props.second === props.tool.id ? undefined : toolById(props.second)));
-  const panels = computed(() => (pair.value ? [props.tool, pair.value] : [props.tool]));
+  const props = defineProps<{ paired: boolean }>();
+  const ratio = defineModel<number>("ratio", { required: true });
   const grid = ref<HTMLElement>();
 
   // Keep room for a 300px pane and half of the divider.
   const minSide = 300 + 8;
   const minimum = ref(30);
-  const portion = computed(() => clamp(props.ratio));
+  const portion = computed(() => clamp(ratio.value));
 
   onMounted(() => {
     const observer = new ResizeObserver(([box]) => {
@@ -29,7 +23,7 @@
   }
 
   function resize(value: number) {
-    desk.ratio.value = clamp(value);
+    ratio.value = clamp(value);
   }
 
   function move(e: PointerEvent) {
@@ -43,51 +37,12 @@
   <div
     ref="grid"
     class="workspace-grid"
-    :class="{ paired: pair }"
+    :class="{ paired: props.paired }"
     :style="{ '--portion': portion + '%' }"
   >
-    <section
-      v-for="(item, index) in panels"
-      :key="item.id"
-      class="tool-pane"
-      :class="item.color"
-      :aria-label="item.title"
-    >
-      <div class="tool-heading">
-        <span
-          class="tool-icon"
-          :class="item.color"
-          ><component
-            :is="item.icon"
-            :size="26"
-        /></span>
-        <div class="tool-title">
-          <component :is="index ? 'h2' : 'h1'">{{ item.title }}</component>
-          <p v-if="!pair">{{ item.description }}</p>
-        </div>
-        <StarButton
-          v-if="!index"
-          :tool="item"
-          :saved="starred"
-          @click="$emit('toggle')"
-        />
-        <button
-          v-else
-          class="icon-button close-pane"
-          :aria-label="'Close ' + item.title + ' panel'"
-          title="Close second panel"
-          @click="$emit('close')"
-        >
-          <X :size="17" />
-        </button>
-      </div>
-      <ToolBench
-        :id="item.id"
-        :tab="tool.id"
-      />
-    </section>
+    <slot />
     <div
-      v-if="pair"
+      v-if="props.paired"
       class="divider"
       tabindex="0"
       role="separator"

@@ -1,6 +1,6 @@
 <script setup lang="ts">
   const props = defineProps<{ text: string; area?: HTMLTextAreaElement }>();
-  const { wrap } = useWorkspace().desk;
+  const { wrap } = useWorkspace().editors;
 
   const offset = ref(0),
     width = ref(0);

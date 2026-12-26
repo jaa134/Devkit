@@ -2,54 +2,17 @@
   import { ArrowLeft, X, Plus, Maximize2, Minimize2, Command, Settings2, Link2 } from "@lucide/vue";
   import type { Tool } from "~~/lib/catalog";
 
-  const props = defineProps<{ active?: Tool; favorites: string[]; back: string }>();
+  defineProps<{ active?: Tool; favorites: string[]; back: string }>();
   defineEmits<{ back: []; close: [] }>();
-  const { partner, desk } = useWorkspace();
-  const { openTools, linked, focus, compatible, notice } = desk;
+  const { partner, tabs, editors, notice, show } = useWorkspace();
+  const { focus } = tabs;
+  const { linked, compatible } = editors;
   const picker = ref<{ focus(): void }>();
-  const tabBar = ref<HTMLElement>();
-
-  watch(
-    () => props.active,
-    () => {
-      nextTick(() => {
-        const item = tabBar.value?.querySelector<HTMLElement>(".current");
-        if (item && tabBar.value)
-          tabBar.value.scrollLeft = item.offsetLeft + item.offsetWidth / 2 - tabBar.value.clientWidth / 2;
-      });
-    },
-    { immediate: true },
-  );
-
   defineExpose({ focus: () => picker.value?.focus() });
 </script>
 
 <template>
-  <div
-    v-if="openTools.length > 1"
-    ref="tabBar"
-    class="tab-list"
-    aria-label="Open tools"
-    role="group"
-  >
-    <div
-      v-for="t in openTools"
-      :key="t.id"
-      class="tab"
-      :class="{ current: t.id === active?.id }"
-    >
-      <button
-        :aria-pressed="t.id === active?.id"
-        @click="desk.open(t.id)"
-      >
-        {{ t.title }}</button><button
-        :aria-label="'Close ' + t.title + ' tab'"
-        @click="desk.close(t.id)"
-      >
-        <X :size="13" />
-      </button>
-    </div>
-  </div>
+  <WorkspaceTabs :active="active" />
   <div
     v-if="active"
     class="row apart tool-nav"
@@ -63,12 +26,12 @@
     >
       <ArrowLeft :size="16" /><span>{{ back }}</span>
     </button>
-    <div class="desk-actions">
+    <div class="workspace-actions">
       <button
         class="icon-button"
         aria-label="New tab"
         title="Open a tool in a new tab"
-        @click="desk.show('tabs')"
+        @click="show('tabs')"
       >
         <Plus :size="17" />
       </button>
@@ -76,7 +39,7 @@
         class="icon-button"
         aria-label="Command palette"
         title="Commands (Ctrl or ⌘ Shift P)"
-        @click="desk.show('actions')"
+        @click="show('actions')"
       >
         <Command :size="16" />
       </button>
@@ -98,7 +61,7 @@
         class="icon-button"
         aria-label="Workspace settings"
         title="Editor settings and saved layouts"
-        @click="desk.show('settings')"
+        @click="show('settings')"
       >
         <Settings2 :size="17" />
       </button>
@@ -144,43 +107,19 @@
 </template>
 
 <style scoped>
-  .tab-list {
-    position: relative;
-    display: flex;
-    gap: 5px;
-    overflow: auto;
-    padding: 3px 0 9px;
-    margin-bottom: 4px;
-  }
-  .tab,
-  .desk-actions {
+  .workspace-actions {
     display: flex;
     align-items: center;
     gap: 3px;
+    color: var(--ink);
+    margin-left: auto;
   }
-  .tab {
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 7px;
-    color: var(--quiet);
-    font-size: 12px;
-    white-space: nowrap;
-  }
-  .tab button {
-    display: flex;
-    padding: 6px 9px;
-  }
-  .tab.current,
   .link[aria-pressed="true"] {
     color: var(--accent);
     background: var(--tint);
     border-color: var(--focus);
   }
-  .desk-actions {
-    color: var(--ink);
-    margin-left: auto;
-  }
-  .desk-actions .icon-button {
+  .workspace-actions .icon-button {
     width: 30px;
     height: 30px;
   }
@@ -204,14 +143,14 @@
     .tool-nav:not(.split-nav) .back span {
       display: none;
     }
-    .desk-actions .icon-button {
+    .workspace-actions .icon-button {
       width: clamp(28px, 9vw, 36px);
       height: 34px;
     }
-    .desk-actions {
+    .workspace-actions {
       gap: 0;
     }
-    .split-nav .desk-actions {
+    .split-nav .workspace-actions {
       order: 3;
       width: 100%;
       margin: 0;
@@ -222,7 +161,7 @@
     .split-nav .back {
       max-width: calc(100% - 223px);
     }
-    .desk-actions button.link {
+    .workspace-actions button.link {
       margin-left: auto;
     }
   }
