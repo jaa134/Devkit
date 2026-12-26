@@ -4,19 +4,34 @@
 
 Devkit uses Nuxt 4, Vue 3, TypeScript, npm, plain CSS, local variable fonts and Lucide icons. The library is prerendered at build time. A URL fragment selects the active tool so a static host can serve deep links without rewrites.
 
-| Change                                                          | Source                                                |
-| --------------------------------------------------------------- | ----------------------------------------------------- |
-| Names, icons, keywords, categories, external resources          | [Catalog](../lib/catalog.ts)                          |
-| Search, routes, keyboard controls and preferences               | [Library state](../app/composables/useLibrary.ts)     |
-| Sidebar, tool cards and workspace selection                     | [App](../app/app.vue)                                 |
-| Input controls and file handling                                | [Shared components](../app/components/)               |
-| Tool selection and dynamic imports                              | [Tool bench](../app/components/ToolBench.vue)         |
-| File transfers, shortcuts, snippets and copy history            | [Workspace state](../app/composables/useWorkspace.ts) |
-| Workspace tabs, live results, panel layouts and editor settings | [Workspace controls](../app/composables/useDesk.ts)   |
-| Tool views                                                      | [Vue tools](../app/tools/)                            |
-| Conversion, color, text and image logic                         | [Library functions](../lib/)                          |
-| Typography, responsive layout and colors                        | [Styles](../app/assets/)                              |
-| Release validation, publishing and live probes                  | [Hosting scripts](../hosting/)                        |
+| Change                                                          | Source                                                  |
+| --------------------------------------------------------------- | ------------------------------------------------------- |
+| Names, icons, keywords, categories, external resources          | [Catalog](../lib/catalog.ts)                            |
+| Search, routes, keyboard controls and preferences               | [Library state](../app/composables/useLibrary.ts)       |
+| Sidebar, tool cards and workspace selection                     | [App](../app/app.vue)                                   |
+| Input controls and file handling                                | [Shared controls](../app/components/shared/)            |
+| Tool selection and dynamic imports                              | [Tool bench](../app/components/workspace/ToolBench.vue) |
+| File transfers, shortcuts, snippets and copy history            | [Workspace state](../app/composables/useWorkspace.ts)   |
+| Workspace tabs, live results, panel layouts and editor settings | [Workspace controls](../app/composables/useDesk.ts)     |
+| Tool views                                                      | [Vue tools](../app/tools/)                              |
+| Conversion, color, text and image logic                         | [Library functions](../lib/)                            |
+| Typography, responsive layout and colors                        | [Styles](../app/assets/)                                |
+| Release validation, publishing and live probes                  | [Hosting scripts](../hosting/)                          |
+
+## Component organization
+
+Use `app/tools/` for complete tool views. Put the smaller Vue components used to build them in `app/components/`. Choose the folder by what the component does. A palette control still belongs in `colors/` when an image tool uses it.
+
+| Folder                                    | Responsibilities                                           | Examples                                       |
+| ----------------------------------------- | ---------------------------------------------------------- | ---------------------------------------------- |
+| [shared](../app/components/shared/)       | General controls used across features                      | FileDrop, CopyButton, ColorField, StarButton   |
+| [editors](../app/components/editors/)     | Text inputs, results, line numbers and JSON tree rendering | EditorBox, OutputBox, LineGutter, TreeBranch   |
+| [colors](../app/components/colors/)       | Palette display and export                                 | PaletteStrip, PaletteExport                    |
+| [images](../app/components/images/)       | Image comparison, pixel differences and transfers          | ImageCompare, PixelDiff, ImageHandoff          |
+| [workspace](../app/components/workspace/) | Tool placement, tabs and split view                        | ToolBench, ToolPanes, DeskToolbar, SplitPicker |
+| [dialogs](../app/components/dialogs/)     | Commands, settings, saved items and offline controls       | DeskDialog, WorkspacePanel, OfflineControl     |
+
+[Nuxt](../nuxt.config.ts) scans both component roots with `pathPrefix: false`. Use a unique component filename across all folders so templates can refer to it by name without a directory prefix.
 
 ## Adding a tool
 
