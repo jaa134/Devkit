@@ -6,7 +6,10 @@
   const { indent } = useWorkspace().editors;
   const indentation = ref(indent.value);
   watch(indent, (n) => (indentation.value = n));
-  const { error, result } = usePreview(input, () => prettyJson(input.value, indentation.value), { watch: indentation });
+
+  const { error, result } = usePreview(input, () => prettyJson(input.value, indentation.value), {
+    dependencies: [indentation],
+  });
 </script>
 
 <template>

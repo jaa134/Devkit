@@ -1,28 +1,8 @@
 <script setup lang="ts">
-  import { ArrowLeftRight } from "@lucide/vue";
-  import { formatHex, interpolate } from "culori";
   import { contrast } from "~~/lib/color";
   import { swatchValues } from "~~/lib/transfer";
 
-  const { id } = useToolPanel();
-  const mix = id === "mixer";
-
-  const first = ref("#8C76FF"),
-    last = ref("#54E6C0");
-
-  const space = ref<"oklab" | "rgb" | "lrgb">("oklab");
-
-  const ratio = ref(40),
-    steps = ref(7);
-
   const colors = ref(["#11141C", "#374051", "#A99BFF", "#70DBB9", "#F5F7FC"]);
-  const blend = computed(() => interpolate([first.value, last.value], space.value));
-  const result = computed(() => formatHex(blend.value(ratio.value / 100)).toUpperCase());
-
-  const ramp = computed(() =>
-    Array.from({ length: steps.value }, (_, i) => formatHex(blend.value(i / (steps.value - 1))).toUpperCase()),
-  );
-
   const goal = ref(4.5);
   const pair = ref([0, 2]);
   const rows = computed(() => colors.value.map((fg) => colors.value.map((bg) => contrast(fg, bg).ratio)));
@@ -48,103 +28,24 @@
     pair.value = [0, 1];
   }
 
-  function swap() {
-    [first.value, last.value] = [last.value, first.value];
-  }
-
   useIncoming(async ([file]) => {
     const values = swatchValues(await file!.text());
     if (values.length < 2) return;
-
-    if (mix) {
-      first.value = values[0]!;
-      last.value = values[1]!;
-    } else {
-      colors.value = values.slice(0, 12);
-      pair.value = [0, 1];
-    }
+    colors.value = values.slice(0, 12);
+    pair.value = [0, 1];
   });
 </script>
 
 <template>
-  <div
-    v-if="mix"
-    class="split"
-  >
-    <div class="stack control-grid">
-      <ColorField
-        v-model="first"
-        label="Start color"
-      />
-      <ColorField
-        v-model="last"
-        label="End color"
-      />
-      <label
-        >Color space<select v-model="space">
-          <option value="oklab">OKLab</option>
-          <option value="rgb">sRGB</option>
-          <option value="lrgb">Linear RGB</option>
-        </select></label
-      >
-      <label
-        >Steps · {{ steps
-        }}<input
-          v-model.number="steps"
-          type="range"
-          min="3"
-          max="12"
-      /></label>
-      <button
-        class="btn"
-        @click="swap"
-      >
-        <ArrowLeftRight :size="15" />Swap colors
-      </button>
-    </div>
-    <div class="stack">
-      <div
-        class="mix"
-        :style="{ background: result }"
-      ></div>
-      <label
-        >Mix · {{ Math.round(100 - ratio) }}% start / {{ Math.round(ratio) }}% end<input
-          v-model.number="ratio"
-          step="any"
-          type="range"
-          min="0"
-          max="100"
-      /></label>
-      <OutputBox
-        title="Mixed color"
-        inline
-        :text="result"
-      />
-      <div class="ramp">
-        <button
-          v-for="(color, i) in ramp"
-          :key="i"
-          :style="{ background: color }"
-          :aria-label="'Use ' + color"
-          :title="color"
-          @click="ratio = (100 * i) / (steps - 1)"
-        />
-      </div>
-      <PaletteExport :colors="ramp" />
-    </div>
-  </div>
-  <div
-    v-else
-    class="split"
-  >
+  <div class="split">
     <div class="stack">
       <label
         >Contrast target<select v-model.number="goal">
           <option :value="4.5">AA · 4.5 to 1</option>
           <option :value="3">AA large · 3 to 1</option>
           <option :value="7">AAA · 7 to 1</option>
-        </select></label
-      >
+        </select>
+      </label>
       <div class="palette">
         <div
           v-for="(_, i) in colors"
@@ -154,7 +55,9 @@
           <span
             class="index"
             aria-hidden="true"
-            >{{ i + 1 }}</span><ColorField
+            >{{ i + 1 }}</span
+          >
+          <ColorField
             v-model="colors[i]!"
             :label="'Color ' + (i + 1)"
           />
@@ -178,8 +81,8 @@
     </div>
     <div class="stack">
       <div class="row apart">
-        <strong>{{ passed }} of {{ (colors.length * (colors.length - 1)) / 2 }} pairs pass</strong
-        ><CopyButton
+        <strong>{{ passed }} of {{ (colors.length * (colors.length - 1)) / 2 }} pairs pass</strong>
+        <CopyButton
           :text="report"
           label="Copy CSV"
         />
@@ -240,33 +143,14 @@
         class="row apart"
         role="status"
       >
-        <span class="note">{{ selected[0] }} on {{ selected[1] }}</span
-        ><strong>{{ score(current) }} to 1 · {{ current >= goal ? "Pass" : "Fail" }}</strong>
+        <span class="note">{{ selected[0] }} on {{ selected[1] }}</span>
+        <strong>{{ score(current) }} to 1 · {{ current >= goal ? "Pass" : "Fail" }}</strong>
       </div>
     </div>
   </div>
 </template>
 
 <style scoped>
-  .mix,
-  .pair,
-  .ramp {
-    border-radius: 9px;
-    overflow: hidden;
-  }
-  .mix {
-    height: clamp(90px, 18cqw, 180px);
-  }
-  .ramp {
-    display: flex;
-  }
-  .ramp button {
-    flex: 1;
-    min-height: 48px;
-  }
-  .ramp button:focus-visible {
-    outline-offset: -4px;
-  }
   .palette {
     display: grid;
     gap: 10px;
@@ -284,6 +168,8 @@
     min-height: 34px;
   }
   .pair {
+    border-radius: 9px;
+    overflow: hidden;
     display: grid;
     place-items: center;
     min-height: 112px;

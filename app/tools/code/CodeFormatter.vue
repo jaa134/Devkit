@@ -1,48 +1,21 @@
 <script setup lang="ts">
   import { formatCode } from "~~/lib/code";
-  import { message } from "~~/lib/browser";
+  import { usePreview } from "./usePreview";
 
   const input = useTextInput('const colors=["violet","teal"];function pick(i){return colors[i]}');
-  const error = ref("");
-  const result = ref("");
   const parser = ref("babel");
   const { indent } = useWorkspace().editors;
   const indentation = ref(indent.value);
   watch(indent, (n) => (indentation.value = n));
-  const busy = ref(false);
 
   const extension = computed(
     () => (({ babel: "js", typescript: "ts" }) as Record<string, string>)[parser.value] || parser.value,
   );
 
-  watch(
-    [input, parser, indentation],
-    (_, __, cleanup) => {
-      error.value = "";
-      result.value = "";
-      busy.value = false;
-      if (!input.value) return;
-      let stale = false;
-
-      const timer = setTimeout(async () => {
-        try {
-          busy.value = true;
-          const formatted = await formatCode(input.value, parser.value, indentation.value);
-          if (!stale) result.value = formatted;
-        } catch (e) {
-          if (!stale) error.value = message(e);
-        } finally {
-          if (!stale) busy.value = false;
-        }
-      }, 220);
-
-      cleanup(() => {
-        stale = true;
-        clearTimeout(timer);
-      });
-    },
-    { immediate: true },
-  );
+  const { error, result, busy } = usePreview(input, () => formatCode(input.value, parser.value, indentation.value), {
+    dependencies: [parser, indentation],
+    delay: 220,
+  });
 </script>
 
 <template>
