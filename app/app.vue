@@ -17,7 +17,6 @@
     ArrowUpDown,
     SearchX,
     Bookmark,
-    PanelRight,
   } from "@lucide/vue";
   import { categories, categoryKeys, tools } from "~~/lib/catalog";
 
@@ -47,12 +46,32 @@
     go,
     searchKey,
     clearSearch,
-  } = useLibrary();
+  } = useLibrary(closeSplit);
 
-  const { saved, dialog: workspaceDialog } = installWorkspace(go);
-  const partner = ref("");
+  const { saved, dialog: workspaceDialog, partner } = installWorkspace(go, () => active.value?.id);
   const pair = computed(() => tools.find((t) => t.id === partner.value && t.id !== active.value?.id));
   const sortedTools = [...tools].sort((a, b) => a.title.localeCompare(b.title, "en"));
+  const splitPicker = ref<{ focus(): void }>();
+  const panelList = computed(() => (active.value ? (pair.value ? [active.value, pair.value] : [active.value]) : []));
+
+  watch(partner, async (id) => {
+    if (!id || !matchMedia("(max-width:930px)").matches) return;
+    await nextTick();
+    content.value?.querySelector(".tool-pane:nth-child(2)")?.scrollIntoView({ block: "start" });
+  });
+
+  function closeSplit() {
+    if (!partner.value) return false;
+    partner.value = "";
+
+    nextTick(() => {
+      splitPicker.value?.focus();
+      if ((content.value?.getBoundingClientRect().top ?? 0) < 0) window.scrollTo(0, 0);
+    });
+
+    return true;
+  }
+
   const combo = ref("P");
   const destination = ref("pretty");
   const choices = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
@@ -71,7 +90,7 @@
     ["/", "Search outside an editor"],
     ["↑ ↓", "Move through results"],
     ["Enter", "Open selected result"],
-    ["Esc", "Clear search, close, or go back"],
+    ["Esc", "Clear search, close split view, or go back"],
     ["?", "Show shortcuts"],
   ]);
 
@@ -228,61 +247,77 @@
           v-if="active"
           v-show="!searching"
         >
-          <div class="row apart tool-nav">
+          <div
+            class="row apart tool-nav"
+            :class="{ 'split-nav': pair }"
+          >
             <button
               class="back"
               @click="go(backPage)"
             >
               <ArrowLeft :size="16" />{{ pages[backPage] }}
             </button>
-            <label class="pair-select"
-              ><PanelRight :size="15" /><select
+            <div class="split-controls">
+              <SplitPicker
+                ref="splitPicker"
                 v-model="partner"
-                aria-label="Open a second tool"
+                :primary="active"
+                :favorites="favorites"
+              />
+              <button
+                v-if="pair"
+                class="btn close-split"
+                aria-label="Close split view"
+                title="Close split view (Esc)"
+                @click="closeSplit"
               >
-                <option value="">{{ pair ? "Close split view" : "Split view" }}</option>
-                <option
-                  v-for="t in sortedTools.filter((t) => t.id !== active?.id)"
-                  :key="t.id"
-                  :value="t.id"
-                >
-                  {{ t.title }}
-                </option>
-              </select></label
-            >
-          </div>
-          <div class="tool-heading">
-            <span
-              class="tool-icon"
-              :class="active.color"
-              ><component
-                :is="active.icon"
-                :size="26"
-            /></span>
-            <div>
-              <h1>{{ active.title }}</h1>
-              <p>{{ active.description }}</p>
+                <X :size="15" /> Close split
+              </button>
             </div>
-            <StarButton
-              :tool="active"
-              :saved="favorites.includes(active.id)"
-              @click="toggleStar(active)"
-            />
           </div>
           <div
             class="workspace-grid"
             :class="{ paired: pair }"
           >
-            <ToolBench
-              :key="active.id"
-              :tool="active"
-            />
-            <ToolBench
-              v-if="pair"
-              :key="'second-' + pair.id"
-              :tool="pair"
-              secondary
-            />
+            <section
+              v-for="(tool, index) in panelList"
+              :key="(index ? 'second-' : '') + tool.id"
+              class="tool-pane"
+              :aria-label="tool.title"
+            >
+              <div class="tool-heading">
+                <span
+                  class="tool-icon"
+                  :class="tool.color"
+                  ><component
+                    :is="tool.icon"
+                    :size="26"
+                /></span>
+                <div>
+                  <component :is="index ? 'h2' : 'h1'">{{ tool.title }}</component>
+                  <p v-if="!pair">{{ tool.description }}</p>
+                </div>
+                <StarButton
+                  v-if="!index"
+                  :tool="tool"
+                  :saved="favorites.includes(tool.id)"
+                  @toggle="toggleStar(tool)"
+                />
+                <button
+                  v-else
+                  class="icon-button close-pane"
+                  :aria-label="'Close ' + tool.title + ' panel'"
+                  title="Close second panel"
+                  @click="closeSplit"
+                >
+                  <X :size="17" />
+                </button>
+              </div>
+              <ToolBench
+                :tool="tool"
+                :secondary="!!index"
+              />
+            </section>
           </div>
         </div>
         <template v-if="!active || searching">

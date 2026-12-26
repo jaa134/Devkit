@@ -177,6 +177,8 @@
     <div class="twin">
       <EditorBox
         v-model="input"
+        :problem="id === 'json' ? error : undefined"
+        :json="id === 'json'"
         :title="id === 'diff' ? 'Original' : id === 'svg' ? 'SVG code' : 'Input'"
         :accept="id === 'svg' ? '.svg' : '.txt,.json,.html,.js,.ts,.css,.jsx,.tsx,.md'"
       />
@@ -248,7 +250,7 @@
       />
     </div>
     <p
-      v-if="error"
+      v-if="error && id !== 'json'"
       class="error"
       role="alert"
     >

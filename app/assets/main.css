@@ -977,19 +977,74 @@ main {
   height: 33px;
   border-radius: 8px;
 }
-.pair-select {
+.split-controls {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 5px;
-  color: var(--quiet);
-  font-size: 13px;
+  gap: 10px;
+  min-width: 0;
 }
-.pair-select select {
-  max-width: 168px;
+.split-nav {
+  position: sticky;
+  top: var(--bar);
+  z-index: 9;
   background: var(--bg);
-  border: 0;
-  cursor: pointer;
-  min-height: 30px;
+  padding-block: 7px;
+  margin-top: -7px;
+}
+.close-split {
+  color: var(--accent);
+  background: var(--tint);
+  border-color: color-mix(in srgb, var(--accent) 24%, var(--line));
+  font-size: 13px;
+  padding: 6px 10px;
+  min-height: 32px;
+  flex-shrink: 0;
+}
+.tool-pane {
+  min-width: 0;
+  scroll-margin-top: calc(var(--bar) + 56px);
+}
+.paired .tool-heading {
+  margin-bottom: 11px;
+}
+.paired .tool-heading :is(h1, h2) {
+  font: 620 19px/1.25 var(--display);
+  letter-spacing: -0.025em;
+}
+.paired .tool-heading .tool-icon {
+  width: 33px;
+  height: 33px;
+}
+.paired .tool-icon svg {
+  width: 18px;
+}
+.close-pane {
+  flex-shrink: 0;
+  margin-left: auto;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+@media (max-width: 700px) {
+  .split-controls {
+    gap: 6px;
+  }
+  .split-nav .back {
+    max-width: calc(100% - 225px);
+    text-align: left;
+  }
+  .split-nav .back svg {
+    flex-shrink: 0;
+  }
+  .close-split {
+    padding: 7px;
+    min-height: 36px;
+  }
+  .close-pane {
+    width: 36px;
+    height: 36px;
+  }
 }
 .workspace-grid {
   display: grid;
@@ -1191,9 +1246,6 @@ main {
   :is(.bench, .preferences) select,
   :is(.bench, .preferences) .drop.compact {
     min-height: 36px;
-  }
-  .pair-select select {
-    max-width: 122px;
   }
   .tool-heading h1 {
     font-size: 21px;

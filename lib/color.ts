@@ -42,3 +42,39 @@ export function generateColors(hue: number, step: number, count: number) {
     }).toUpperCase(),
   );
 }
+
+// Search both lightness directions and check the final, rounded sRGB color.
+export function contrastSuggestion(foreground: string, background: string, target: number) {
+  if (wcagContrast(foreground, background) >= target) return foreground;
+  let best: { distance: number; hex: string } | undefined;
+
+  for (const end of ["#000000", "#ffffff"]) {
+    if (wcagContrast(end, background) < target) continue;
+    const mix = interpolate([foreground, end], "oklab");
+
+    let low = 0,
+      high = 1;
+
+    for (let i = 0; i < 13; i++) {
+      const mid = (low + high) / 2;
+      if (wcagContrast(formatHex(mix(mid)), background) >= target) high = mid;
+      else low = mid;
+    }
+
+    const hex = formatHex(mix(high)).toUpperCase();
+    const distance = Math.abs(oklch(hex)!.l - oklch(foreground)!.l);
+    if (!best || distance < best.distance) best = { hex, distance };
+  }
+
+  return best?.hex;
+}
+
+export function normalizeHex(value: string) {
+  const hex = value
+    .trim()
+    .match(/^#?([a-f\d]{3}|[a-f\d]{6})$/i)?.[1]
+    ?.toUpperCase();
+
+  if (!hex) return;
+  return "#" + (hex.length === 3 ? [...hex].map((c) => c + c).join("") : hex);
+}

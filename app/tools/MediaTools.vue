@@ -19,7 +19,6 @@
   const size = ref(id === "sprite" ? 64 : 1600);
   const columns = ref(4);
   const list = ref("320, 640, 960, 1280, 1920");
-  const percent = ref(50);
   const key = ref("#ffffff");
   const tolerance = ref(40);
   const mode = ref<keyof typeof matrices>("Deuteranopia");
@@ -332,25 +331,12 @@
       />
     </template>
     <template v-else-if="id === 'compare' && photos[0] && photos[1]">
-      <div class="comparison">
-        <img
-          :src="photos[0].src"
-          alt="Before"
-        />
-        <img
-          :src="photos[1].src"
-          alt="After"
-          :style="{ clipPath: 'inset(0 0 0 ' + percent + '%)' }"
-        />
-        <div :style="{ left: percent + '%' }" />
-      </div>
-      <label
-        >Before / after · {{ percent }}%<input
-          v-model.number="percent"
-          type="range"
-          min="0"
-          max="100"
-      /></label>
+      <ImageCompare
+        :before="photos[0].src"
+        :after="photos[1].src"
+        left="Before"
+        right="After"
+      />
       <button
         class="btn"
         @click="photos = [...photos].reverse()"
@@ -460,31 +446,5 @@
 <style scoped>
   .sample {
     cursor: crosshair;
-  }
-  .comparison {
-    position: relative;
-    overflow: hidden;
-    max-width: 100%;
-    margin: auto;
-  }
-  .comparison img {
-    max-width: 100%;
-    max-height: 52vh;
-    display: block;
-  }
-  .comparison img + img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: fill;
-  }
-  .comparison div {
-    background: white;
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 2px;
-    box-shadow: 0 0 6px #000;
   }
 </style>

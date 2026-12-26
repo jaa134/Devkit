@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import {
     languages,
+    languageForFile,
     suffix,
     samples,
     detectLanguage,
@@ -39,8 +40,19 @@
   const outputLang = computed(() => (id === "types" ? "TypeScript" : effective.value));
   const size = computed(() => readableSize(new Blob([result.value]).size));
 
-  useIncoming(async (files) => {
-    input.value = await files[0]!.text();
+  function fileLanguage(file: File) {
+    if (id === "pretty") {
+      lang.value = languageForFile(file.name);
+      tree.value = false;
+    }
+
+    filter.value = "";
+    all.value = false;
+  }
+
+  useIncoming(async ([file]) => {
+    input.value = await file!.text();
+    fileLanguage(file!);
   });
 
   watch(
@@ -131,7 +143,7 @@
           </option>
         </select></label
       >
-      <template v-if="id === 'pretty' || id === 'sql'">
+      <template v-if="!isTree && (id === 'pretty' || id === 'sql')">
         <label
           >Mode<select v-model="compact">
             <option :value="false">Pretty print</option>
@@ -163,7 +175,10 @@
       <div class="stack">
         <EditorBox
           v-model="input"
+          :problem="error"
+          :json="effective === 'JSON' || id === 'types' || id === 'tree'"
           accept=".js,.jsx,.ts,.html,.xml,.css,.json,.gql,.graphql,.yaml,.yml,.sql,.txt"
+          @opened="fileLanguage"
         />
         <div
           v-if="id === 'pretty'"
@@ -254,13 +269,6 @@
         </details>
       </div>
     </div>
-    <p
-      v-if="error"
-      class="error"
-      role="alert"
-    >
-      {{ error }}
-    </p>
   </div>
 </template>
 
@@ -296,8 +304,5 @@
     border-radius: 0 0 9px 9px;
     min-height: 302px;
     max-height: 580px;
-  }
-  .error {
-    white-space: pre-wrap;
   }
 </style>

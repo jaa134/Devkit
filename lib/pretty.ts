@@ -28,6 +28,14 @@ export const suffix: Record<Language, string> = {
   GraphQL: "graphql",
 };
 
+export function languageForFile(name: string) {
+  const ext = name.toLowerCase().split(".").pop();
+  if (ext === "gql") return "GraphQL";
+  if (ext === "yml") return "YAML";
+  if (ext === "jsx") return "JavaScript";
+  return languages.find((lang) => suffix[lang] === ext) ?? "Auto";
+}
+
 export function detectLanguage(source: string): Language {
   const text = source.trim();
 
@@ -35,7 +43,8 @@ export function detectLanguage(source: string): Language {
     JSON.parse(text);
     return "JSON";
   } catch {
-    /* Try markup and code next. */
+    // Keep incomplete JSON in the JSON editor while a property is being typed.
+    if (/^\{\s*(?:"|$)|^\[\s*(?:\{|\[|"|$)/.test(text)) return "JSON";
   }
 
   if (

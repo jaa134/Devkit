@@ -1,11 +1,12 @@
 import type { InjectionKey } from "vue";
 import { tools } from "~~/lib/catalog";
+import { fileTargets, textTargets } from "~~/lib/transfer";
 
-type Delivery = { id: string; files: File[] };
-type Snippet = { title: string; body: string };
+type Delivery = { id: string; files: File[]; secondary: boolean };
+type Snippet = { title: string; body: string; file?: string };
 type SavedData = { items: Snippet[]; bindings: Record<string, string>; history: boolean };
 
-function createWorkspace(go: (dest: string) => void) {
+function createWorkspace(go: (dest: string) => void, active: () => string | undefined) {
   const delivery = shallowRef<Delivery>();
   const dialog = ref<HTMLDialogElement>();
   const saved = ref<SavedData>({ items: [], bindings: {}, history: false });
@@ -14,51 +15,44 @@ function createWorkspace(go: (dest: string) => void) {
   const title = ref("");
   const body = ref("");
   const drag = ref(false);
-  const pending = shallowRef<File[]>([]);
+  const partner = ref("");
+  const primary = computed(active);
+  const pending = shallowRef<{ files: File[]; origin?: string; text?: string }>();
+  const alongside = ref(false);
+  const editing = ref<Snippet>();
+  const fileName = ref<string>();
+  const search = ref("");
+  const removed = ref<{ item: Snippet; index: number }>();
 
   const choices = computed(() => {
-    const files = pending.value;
-    const ext = files[0]?.name.split(".").pop()?.toLowerCase() || "";
-
-    const list =
-      files.length > 1
-        ? ["batch", "compare", "sprite"]
-        : ext === "svg"
-          ? ["optimize", "component", "svg", "convert", "resize"]
-          : /^(woff2?|ttf|otf)$/.test(ext)
-            ? ["font"]
-            : files[0]?.type.startsWith("image/")
-              ? [
-                  "compress",
-                  "resize",
-                  "crop",
-                  "convert",
-                  "batch",
-                  "responsive",
-                  "remove",
-                  "extract",
-                  "exif",
-                  "vision",
-                  "filter",
-                  "favicon",
-                ]
-              : ext === "json"
-                ? ["pretty", "tree", "types", "json", "file"]
-                : /^(csv|tsv|ya?ml)$/.test(ext)
-                  ? ["file", "pretty"]
-                  : ext === "html"
-                    ? ["viewport", "jsx", "pretty", "headings", "html"]
-                    : ext === "md"
-                      ? ["markdown"]
-                      : ["pretty", "count", "case"];
-
-    return [...list, "data"].map((id) => tools.find((t) => t.id === id)!);
+    const entry = pending.value;
+    if (!entry) return [];
+    const ids = entry.text === undefined ? fileTargets(entry.files) : textTargets(entry.files[0]!.name, entry.text);
+    return ids.filter((id) => id !== entry.origin).map((id) => tools.find((t) => t.id === id)!);
   });
 
-  function send(id: string, files: File[]) {
-    pending.value = [];
-    delivery.value = { id, files };
-    go(id + "/all");
+  function routeText(text: string, name = "snippet.txt", origin?: string) {
+    dialog.value?.close();
+    alongside.value = !!primary.value;
+
+    const file = new File([text], name, {
+      type: /^\s*(?:<\?xml[^>]*>\s*)?<svg\b/i.test(text) ? "image/svg+xml" : "text/plain",
+    });
+
+    pending.value = { files: [file], origin, text };
+  }
+
+  function send(id: string, files: File[], side = false) {
+    pending.value = undefined;
+    const secondary = !!primary.value && id !== primary.value && side;
+    delivery.value = { id, files, secondary };
+    if (secondary) partner.value = id;
+    else if (id !== primary.value) go(id + "/all");
+  }
+
+  function receive(id: string) {
+    if (!pending.value) return;
+    send(id, pending.value.files, alongside.value || id === partner.value);
   }
 
   function remember(text: string) {
@@ -66,17 +60,43 @@ function createWorkspace(go: (dest: string) => void) {
       history.value = [text, ...history.value.filter((t) => t !== text)].slice(0, 20);
   }
 
-  function saveAs(name: string, text: string) {
+  function draft(item?: Snippet) {
+    editing.value = item;
+    title.value = item?.title ?? "";
+    body.value = item?.body ?? "";
+    fileName.value = item?.file;
+  }
+
+  function saveAs(name: string, text: string, file?: string) {
+    draft();
     title.value = name;
     body.value = text;
+    fileName.value = file;
     dialog.value?.showModal();
   }
 
   function store() {
     if (!title.value.trim() || !body.value) return;
-    saved.value.items.unshift({ title: title.value.trim(), body: body.value });
-    title.value = "";
-    body.value = "";
+    const item = { title: title.value.trim(), body: body.value, file: fileName.value };
+    if (editing.value) Object.assign(editing.value, item);
+    else saved.value.items.unshift(item);
+    draft();
+    search.value = "";
+  }
+
+  function remove(item: Snippet) {
+    const index = saved.value.items.indexOf(item);
+    if (index < 0) return;
+    removed.value = { item, index };
+    if (item === editing.value) draft();
+    saved.value.items.splice(index, 1);
+  }
+
+  function undoRemove() {
+    if (!removed.value) return;
+    const { index, item } = removed.value;
+    saved.value.items.splice(index, 0, item);
+    removed.value = undefined;
   }
 
   function over(e: DragEvent) {
@@ -94,12 +114,14 @@ function createWorkspace(go: (dest: string) => void) {
     if (!e.dataTransfer?.files.length) return;
     e.preventDefault();
     if ((e.target as Element)?.closest(".drop")) return;
-    pending.value = [...e.dataTransfer.files];
+    if (document.querySelector("dialog[open]")) return;
+    alongside.value = false;
+    pending.value = { files: [...e.dataTransfer.files] };
   }
 
   function key(e: KeyboardEvent) {
-    if (e.key === "Escape" && pending.value.length) {
-      pending.value = [];
+    if (e.key === "Escape" && pending.value) {
+      pending.value = undefined;
       e.stopImmediatePropagation();
       return;
     }
@@ -157,6 +179,17 @@ function createWorkspace(go: (dest: string) => void) {
 
   return {
     delivery,
+    partner,
+    primary,
+    alongside,
+    editing,
+    draft,
+    removed,
+    remove,
+    undoRemove,
+    search,
+    receive,
+    routeText,
     send,
     pending,
     choices,
@@ -176,8 +209,8 @@ function createWorkspace(go: (dest: string) => void) {
 const workspaceKey: InjectionKey<ReturnType<typeof createWorkspace>> = Symbol("workspace");
 const panelKey: InjectionKey<boolean> = Symbol("secondary");
 
-export function installWorkspace(go: (dest: string) => void) {
-  const shared = createWorkspace(go);
+export function installWorkspace(go: (dest: string) => void, active: () => string | undefined) {
+  const shared = createWorkspace(go, active);
   provide(workspaceKey, shared);
   return shared;
 }
@@ -192,13 +225,13 @@ export function markPanel(secondary: boolean) {
 
 export function useIncoming(run: (files: File[]) => unknown) {
   const shared = useWorkspace();
-  if (inject(panelKey, false)) return;
+  const secondary = inject(panelKey, false);
   const id = inject<string>("tool-id");
 
   watch(
     shared.delivery,
     (value) => {
-      if (value?.id && value.id === id) {
+      if (value?.id && value.id === id && secondary === value.secondary) {
         shared.delivery.value = undefined;
         run(value.files);
       }

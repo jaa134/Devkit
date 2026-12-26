@@ -44,7 +44,7 @@ function matches(text: string, query: string) {
     .every((word) => text.toLowerCase().includes(word));
 }
 
-export function useLibrary() {
+export function useLibrary(closeSplit: () => boolean) {
   const route = ref("all");
 
   const favorites = preference<string[]>("favorites", []);
@@ -163,7 +163,15 @@ export function useLibrary() {
         return;
       }
 
-      if ((e.target as HTMLElement)?.closest(".bench")) return;
+      const target = e.target as HTMLElement;
+      if (target?.closest(".bench input,.bench textarea,.bench select,[contenteditable]")) return;
+
+      if (closeSplit()) {
+        e.preventDefault();
+        return;
+      }
+
+      if (target?.closest(".bench")) return;
       if (active.value) go(backPage.value);
       return;
     }

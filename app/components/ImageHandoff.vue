@@ -1,9 +1,9 @@
 <script setup lang="ts">
-  import { ArrowRight } from "@lucide/vue";
+  import { ArrowRight, PanelRight } from "@lucide/vue";
   import { tools } from "~~/lib/catalog";
 
-  const { send } = useWorkspace();
-  const { blob, id } = defineProps<{ blob: Blob; id: string }>();
+  const { send, partner } = useWorkspace();
+  const { blob, id } = defineProps<{ blob: Blob | undefined; id: string }>();
 
   const destinations = tools.filter(
     (t) =>
@@ -24,8 +24,14 @@
 
   const target = ref<string>(destinations[0]!.id);
 
-  function transfer() {
-    send(target.value, [new File([blob], "image." + blob.type.split("/")[1], { type: blob.type })]);
+  function transfer(side = false) {
+    if (!blob) return;
+
+    send(
+      target.value,
+      [new File([blob], "image." + blob.type.split("/")[1], { type: blob.type })],
+      side || id === partner.value || target.value === partner.value,
+    );
   }
 </script>
 
@@ -44,9 +50,20 @@
       </option></select
     ><button
       class="btn"
-      @click="transfer"
+      :disabled="!blob"
+      @click="transfer()"
     >
       Send to <ArrowRight :size="14" />
+    </button>
+    <button
+      v-if="id !== partner && target !== partner"
+      class="btn"
+      title="Open image in split view"
+      aria-label="Open image in split view"
+      :disabled="!blob"
+      @click="transfer(true)"
+    >
+      <PanelRight :size="15" />
     </button>
   </div>
 </template>

@@ -89,3 +89,27 @@ export function extractColors(image: HTMLImageElement, count: number) {
     .map((rgb) => "#" + rgb.map((c) => Math.round(c).toString(16).padStart(2, "0")).join(""))
     .map((hex) => hex.toUpperCase());
 }
+
+// Canvas encoders vary across browsers. Only accept a size measured on the encoded blob.
+export async function fitImage(target: number, render: (quality: number) => Promise<Blob>, current: () => boolean) {
+  if (!Number.isFinite(target) || target < 1) throw Error("Enter a positive target size.");
+
+  let low = 1,
+    high = 100;
+
+  let best: { blob: Blob; quality: number } | undefined;
+  let smallest: typeof best;
+
+  while (low <= high && current()) {
+    const quality = Math.floor((high + low) / 2);
+    const blob = await render(quality);
+    if (!current()) return;
+    if (!smallest || blob.size < smallest.blob.size) smallest = { blob, quality };
+    if (blob.size <= target) {
+      best = { blob, quality };
+      low = quality + 1;
+    } else high = quality - 1;
+  }
+
+  return best || smallest;
+}

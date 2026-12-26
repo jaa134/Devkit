@@ -1,19 +1,30 @@
 <script setup lang="ts">
-  import { Download } from "@lucide/vue";
+  import { Download, Send } from "@lucide/vue";
   import { download } from "~~/lib/browser";
 
-  const { saveAs } = useWorkspace();
+  const { saveAs, routeText } = useWorkspace();
+  const id = inject<string>("tool-id");
   defineProps<{ text: string; title?: string; file?: string }>();
 </script>
 
 <template>
   <div class="row">
     <button
+      v-if="file"
+      class="btn"
+      :disabled="!text"
+      title="Send to another tool"
+      aria-label="Send to another tool"
+      @click="routeText(text, file, id)"
+    >
+      <Send :size="15" />
+    </button>
+    <button
       v-if="text"
       class="btn"
       title="Save snippet"
       aria-label="Save snippet"
-      @click="saveAs(file || title || 'Snippet', text)"
+      @click="saveAs(file || title || 'Snippet', text, file)"
     >
       Keep</button
     ><CopyButton :text="text" /><button

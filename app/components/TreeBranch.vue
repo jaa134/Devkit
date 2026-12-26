@@ -51,10 +51,17 @@
         ><b>{{ label }}</b
         ><span>{{ JSON.stringify(value) }}</span></template
       >
-      <CopyButton
-        label="Path"
-        :text="path"
-      />
+      <div class="tools">
+        <CopyButton
+          v-if="!compound"
+          label="Value"
+          :text="typeof value === 'string' && value ? value : JSON.stringify(value)"
+        />
+        <CopyButton
+          label="Path"
+          :text="path"
+        />
+      </div>
     </div>
     <div
       v-if="compound && (expanded || filter)"
@@ -113,11 +120,15 @@
   .turned {
     transform: rotate(90deg);
   }
+  .tools {
+    margin-left: auto;
+    display: flex;
+    gap: 6px;
+  }
   .line .copy {
     font: 12px var(--display);
     min-height: 24px;
     color: var(--quiet);
     padding: 3px 7px;
-    margin-left: auto;
   }
 </style>

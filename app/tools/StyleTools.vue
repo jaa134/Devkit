@@ -1,9 +1,15 @@
 <script setup lang="ts">
+  import { swatchValues } from "~~/lib/transfer";
   import { Plus, Trash2 } from "@lucide/vue";
   import { formatHex8, rgb } from "culori";
 
   const { id } = defineProps<{ id: string }>();
   const colors = ref(["#745aff", "#fc709d"]);
+  if (id === "gradient")
+    useIncoming(async ([file]) => {
+      const values = swatchValues(await file!.text());
+      if (values.length >= 2) colors.value = values.slice(0, 12);
+    });
   const angle = ref(120);
   const radial = ref(false);
   const layers = ref([{ x: 0, y: 16, blur: 32, spread: 0, color: "#050119", opacity: 45, inset: false }]);
@@ -129,7 +135,7 @@
           </button>
         </div>
         <button
-          v-if="colors.length < 8"
+          v-if="colors.length < 12"
           class="btn"
           @click="colors.push('#ffcc66')"
         >

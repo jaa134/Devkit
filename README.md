@@ -25,7 +25,7 @@ Open the address Nuxt prints. For the production build, run `npm run build`, `np
 ## Using the workspace
 
 - Press **⌘ K** or **Ctrl K** to search. Press **?** to assign keyboard shortcuts.
-- Use **Split view** to keep a second tool open. Try a color picker alongside a CSS generator.
+- Use **Split view** to search for a second tool or choose a suggested pairing. **Close split** returns to your first tool without losing its input.
 - Select **Keep** to name and save an output in your browser. Open **Saved** to manage snippets, copy history and offline access.
 - Open **Universal Pretty Printer** to format or minify nine languages. Switch to **Tree view** to search nested JSON.
 

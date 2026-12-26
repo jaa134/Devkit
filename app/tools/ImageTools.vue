@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import { Download } from "@lucide/vue";
   import { decodeImage, download, message, readableSize } from "~~/lib/browser";
-  import { canvasFor, cropFor, encode, extractColors, iconPack, limit } from "~~/lib/images";
+  import { canvasFor, cropFor, encode, extractColors, fitImage, iconPack, limit } from "~~/lib/images";
 
   const { id } = defineProps<{ id: string }>();
   const source = shallowRef<HTMLImageElement>();
@@ -13,7 +13,11 @@
   const canWebp = document.createElement("canvas").toDataURL("image/webp").startsWith("data:image/webp");
   const quality = ref(80);
   const lock = ref(true);
-  const original = ref(false);
+  const compare = id === "compress" || id === "convert";
+  const mode = ref("quality");
+  const target = ref(100);
+  const resultQuality = ref<number>();
+  const budgeted = computed(() => id === "compress" && mode.value === "size" && format.value !== "png");
   const count = ref(6);
   const aspect = ref(0);
   const w = computed(() => source.value?.naturalWidth || 1);
@@ -34,6 +38,7 @@
     version++;
     clearTimeout(timer);
     output.value = undefined;
+    resultQuality.value = undefined;
     if (preview.value) URL.revokeObjectURL(preview.value);
     preview.value = "";
   }
@@ -70,7 +75,7 @@
 
       if (id === "convert" && next.type === "image/png") format.value = canWebp ? "webp" : "jpeg";
       aspect.value = 0;
-      original.value = false;
+      target.value = Math.max(1, Math.floor((next.size * 0.75) / 1024));
       reset();
     } catch (e) {
       if (current === loading) error.value = message(e);
@@ -104,9 +109,18 @@
 
   function percentage(e: Event) {
     const input = e.target as HTMLInputElement;
-    const factor = limit(input.valueAsNumber, 1000) / 100;
-    bounds.value = { x: 0, y: 0, width: limit(w.value * factor, 16384), height: limit(h.value * factor, 16384) };
+    scaleImage(limit(input.valueAsNumber, 1000));
     input.value = String(Math.round((100 * bounds.value.width) / w.value));
+  }
+
+  function scaleImage(percent: number) {
+    const factor = Math.min(percent / 100, 16384 / Math.max(w.value, h.value));
+    bounds.value = { x: 0, y: 0, width: limit(w.value * factor, 16384), height: limit(h.value * factor, 16384) };
+  }
+
+  function centerCrop() {
+    bounds.value.x = Math.floor((w.value - bounds.value.width) / 2);
+    bounds.value.y = Math.floor((h.value - bounds.value.height) / 2);
   }
 
   let drag:
@@ -166,7 +180,19 @@
             height,
           );
 
-          result = await encode(ctx.canvas, format.value, quality.value);
+          if (budgeted.value) {
+            const type = format.value;
+
+            const option = await fitImage(
+              target.value * 1024,
+              (q) => encode(ctx.canvas, type, q),
+              () => version === current,
+            );
+
+            if (!option || current !== version) return;
+            result = option.blob;
+            resultQuality.value = option.quality;
+          } else result = await encode(ctx.canvas, format.value, quality.value);
         }
 
         if (current !== version) return;
@@ -178,7 +204,7 @@
     }, 110);
   }
 
-  watch([source, bounds, format, quality], render, { deep: true });
+  watch([source, bounds, format, quality, budgeted, target], render, { deep: true });
 
   function save() {
     if (!output.value || !file.value) return;
@@ -305,12 +331,31 @@
                     @change="percentage"
                 /></label>
               </template>
-              <button
-                class="btn"
-                @click="reset"
-              >
-                Reset dimensions
-              </button>
+              <div class="row">
+                <template v-if="id === 'resize'">
+                  <button
+                    v-for="n in [25, 50, 75]"
+                    :key="n"
+                    class="btn"
+                    @click="scaleImage(n)"
+                  >
+                    {{ n }}%
+                  </button>
+                </template>
+                <button
+                  v-else
+                  class="btn"
+                  @click="centerCrop"
+                >
+                  Center crop
+                </button>
+                <button
+                  class="btn"
+                  @click="reset"
+                >
+                  Reset dimensions
+                </button>
+              </div>
             </template>
             <label
               >Output format<select v-model="format">
@@ -324,7 +369,37 @@
                 <option value="png">PNG · lossless</option>
               </select></label
             >
-            <label v-if="format !== 'png'"
+            <label v-if="id === 'compress' && format !== 'png'"
+              >Compression
+              <select v-model="mode">
+                <option value="quality">Set quality</option>
+                <option value="size">Target file size</option>
+              </select>
+            </label>
+            <template v-if="budgeted">
+              <label
+                >Target size (KB)<input
+                  v-model.number="target"
+                  type="number"
+                  min="1"
+                  step="1"
+              /></label>
+              <p
+                v-if="!error"
+                class="note"
+                role="status"
+              >
+                {{ resultQuality ? "Selected quality · " + resultQuality + "%" : "Finding a quality setting…" }}
+              </p>
+              <p
+                v-if="output && output.size > target * 1024"
+                class="error"
+                role="status"
+              >
+                Target exceeded. Raise the limit or resize the image. The download is {{ readableSize(output.size) }}.
+              </p>
+            </template>
+            <label v-else-if="format !== 'png'"
               >Quality · {{ quality }}%<input
                 v-model.number="quality"
                 type="range"
@@ -354,7 +429,7 @@
               {{ id === "favicon" ? "ZIP" : format === "jpeg" ? "JPG" : format.toUpperCase() }}
             </button>
             <ImageHandoff
-              v-if="output && id !== 'favicon'"
+              v-if="id !== 'favicon'"
               :id="id"
               :blob="output"
             />
@@ -371,7 +446,18 @@
           </template>
         </div>
         <div class="stack">
-          <div class="stage checkers">
+          <ImageCompare
+            v-if="compare"
+            :key="source.src"
+            :before="source.src"
+            :after="preview || source.src"
+            :left="'Original · ' + readableSize(file.size)"
+            :right="output ? 'Result · ' + readableSize(output.size) : error ? 'Unavailable' : 'Processing…'"
+          />
+          <div
+            v-else
+            class="stage checkers"
+          >
             <div
               v-if="id === 'crop'"
               ref="stage"
@@ -399,7 +485,7 @@
             </div>
             <img
               v-else
-              :src="original || !preview ? source.src : preview"
+              :src="preview || source.src"
               alt="Image preview"
             />
           </div>
@@ -409,20 +495,12 @@
           >
             Drag the selection to move it. Drag the bottom-right corner to resize.
           </p>
-          <label
-            v-else-if="id === 'compress' || id === 'convert'"
-            class="inline"
-            ><input
-              v-model="original"
-              type="checkbox"
-            />Show original</label
-          >
         </div>
       </div>
-      <PaletteStrip
-        v-if="id === 'extract'"
-        :colors="colors"
-      />
+      <template v-if="id === 'extract'">
+        <PaletteStrip :colors="colors" />
+        <PaletteExport :colors="colors" />
+      </template>
     </template>
     <p
       v-if="error"
