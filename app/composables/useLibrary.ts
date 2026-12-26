@@ -83,6 +83,24 @@ export function useLibrary() {
             : page.value === "all" || page.value === t.group,
     );
 
+    if (searching.value && !items.length && query.value.trim().length >= 3) {
+      const q = query.value.trim().toLowerCase().replace(/\s/g, "");
+
+      const score = (name: string) => {
+        let i = 0,
+          gaps = 0;
+
+        for (const c of name.toLowerCase()) {
+          if (c === q[i]) i++;
+          else if (i > 0 && i < q.length) gaps++;
+        }
+
+        return i === q.length ? gaps : Infinity;
+      };
+
+      items.push(...tools.filter((t) => score(t.title) < Infinity).sort((a, b) => score(a.title) - score(b.title)));
+    }
+
     if (page.value === "recent" && !searching.value)
       items.sort((a, b) => recent.value.indexOf(a.id) - recent.value.indexOf(b.id));
     else if (sort.value === 1 || sort.value === 2)
@@ -126,7 +144,7 @@ export function useLibrary() {
   }
 
   function keyHandler(e: KeyboardEvent) {
-    if (dialog.value?.open) return;
+    if (document.querySelector("dialog[open]") || (e.target as HTMLElement)?.closest(".key-listener")) return;
 
     if (e.key === "Escape") {
       if (menu.value) {

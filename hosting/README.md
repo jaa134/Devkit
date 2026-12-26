@@ -24,7 +24,7 @@ Publish the **contents of `.output/public/`** at the root of your site. Include 
 2. Under **Artifacts**, download `devkit-<commit SHA>`. The separate `playwright-report` contains browser test results.
 3. Extract the site archive and serve the directory that contains `index.html`.
 
-GitHub keeps these downloads for seven days. CI checks the Nuxt build ID, generated pages, icons, entry files and regex worker, then runs browser tests against that same directory. See [release verification](verify-release.mjs).
+GitHub keeps these downloads for seven days. CI checks the Nuxt build ID, generated pages, icons, entry files, regex worker and offline worker, then runs browser tests against that same directory. See [release verification](verify-release.mjs).
 
 ## Automatic deployment
 
@@ -34,7 +34,7 @@ Pull requests and other source branches run checks only. Pushes to `production` 
 1. **Check and build** generates the static site once, verifies the files and runs Playwright on that build. **Deployment tests** runs alongside it.
 2. Once both pass, the [publisher](publish-production.sh) checks that the tested commit is still current on `main`. It publishes the static files to [`production`](https://github.com/jaa134/Devkit/tree/production), which has its own Git history.
 3. Hostinger pulls `production` into the document root for [devkit.jacob-alspaw.com](https://devkit.jacob-alspaw.com/). Keep automatic deployment enabled on that branch in hPanel.
-4. CI [checks the live release](../docs/ci.md#strict-live-verification), including the tool library and regex worker.
+4. CI [checks the live release](../docs/ci.md#strict-live-verification), including the tool library, regex worker and offline worker.
 
 Use `npm run test:deploy` to exercise the publisher locally without contacting GitHub or Hostinger.
 

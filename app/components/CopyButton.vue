@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { Check, Copy } from "@lucide/vue";
 
+  const { remember } = useWorkspace();
   const props = defineProps<{ text: string; label?: string }>();
   const state = ref("");
   let timer: ReturnType<typeof setTimeout>;
@@ -8,6 +9,7 @@
   async function copy() {
     try {
       await navigator.clipboard.writeText(props.text);
+      remember(props.text);
       state.value = "Copied";
     } catch {
       state.value = "Copy unavailable";

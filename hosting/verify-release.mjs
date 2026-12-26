@@ -12,6 +12,7 @@ const pages = ["index.html", "200.html", "404.html"];
 const staticFiles = new Set([
   ...pages,
   "release.json",
+  "sw.js",
   "notices.txt",
   "favicon.svg",
   "favicon.ico",
@@ -36,7 +37,7 @@ for (const entry of readdirSync(release, { recursive: true, withFileTypes: true 
   assert(!entry.isSymbolicLink() && !entry.name.startsWith("."), `Unsafe release path ${path}`);
   if (entry.isDirectory()) continue;
 
-  const generated = /^_nuxt\/[\w/-]+[\w.-]*\.(?:js|css|json|woff2)$/;
+  const generated = /^_nuxt\/[\w/-]+[\w.-]*\.(?:js|css|json|woff2|wasm)$/;
 
   assert(entry.isFile() && (generated.test(path) || staticFiles.has(path)), `Unexpected release file ${path}`);
 
@@ -62,6 +63,13 @@ readRelease(read, process.env.RELEASE_SOURCE);
 const home = read("index.html").toString();
 const { id } = JSON.parse(read("_nuxt/builds/latest.json"));
 
+if (!live || files.has("sw.js")) {
+  assert(
+    files.has("sw.js") && read("sw.js").toString().includes(JSON.stringify(id)),
+    "Missing or stale offline worker",
+  );
+}
+
 assert(id && home.includes(`buildId:"${id}"`), "Homepage and Nuxt manifest disagree");
 assert(files.has(`_nuxt/builds/meta/${id}.json`), "Missing Nuxt build metadata");
 assert.match(home, /<article class="[^"]*\btool-card\b/, "The tool library was not prerendered");
@@ -86,6 +94,7 @@ if (live) {
       script,
       style,
       worker,
+      ...(files.has("sw.js") ? ["sw.js"] : []),
       "icons/pinned-tab.svg",
       "favicon.svg",
       "apple-touch-icon.png",

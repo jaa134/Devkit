@@ -794,3 +794,412 @@ dialog::backdrop,
     transform: none;
   }
 }
+
+/* Compact library */
+:root {
+  --bar: 58px;
+  --padding: clamp(18px, 2vw, 34px);
+  --side: 205px;
+  --max: 1640px;
+}
+aside {
+  padding-inline: 12px;
+}
+.brand {
+  font-size: 22px;
+}
+.brand img {
+  width: 25px;
+}
+.nav-link {
+  height: 35px;
+  font-size: 13.5px;
+  gap: 10px;
+  padding-inline: 12px;
+}
+.nav-label {
+  margin: 13px 10px 4px;
+  padding-top: 18px;
+  font-size: 10.5px;
+}
+.nav-link svg {
+  width: 17px;
+}
+.nav-count {
+  font-size: 12px;
+}
+nav {
+  margin-top: 12px;
+}
+.sidebar-bottom {
+  padding: 20px 0 13px;
+}
+.privacy {
+  margin-top: 6px;
+  padding-top: 14px;
+}
+.header-actions {
+  gap: 4px;
+}
+.header-actions button {
+  font-size: 13px;
+}
+.searchbox {
+  height: 34px;
+}
+main {
+  padding-block: 19px 36px;
+}
+.section-head {
+  margin-bottom: 13px;
+}
+.section-head :is(h1, h2) {
+  font-size: 23px;
+}
+.controls {
+  gap: 8px;
+}
+.sort-trigger {
+  height: 33px;
+}
+.switcher button {
+  height: 25px;
+}
+.cards {
+  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 246px), 1fr));
+}
+.cards .tool-card,
+.link-card {
+  border-radius: 9px;
+}
+.grid .open-tool {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  padding: 13px 14px 14px;
+  gap: 8px 10px;
+  align-items: center;
+}
+.grid .tool-icon,
+.list .tool-icon {
+  height: 30px;
+  width: 30px;
+  border-radius: 7px;
+}
+.grid .tool-icon svg,
+.list .tool-icon svg {
+  width: 17px;
+  height: 17px;
+}
+.grid .card-copy {
+  display: contents;
+}
+.card-copy strong,
+.link-card h3 {
+  font: 620 14.5px/1.3 var(--display);
+  letter-spacing: -0.015em;
+}
+.grid strong {
+  padding-right: 21px;
+}
+.grid .card-copy > span {
+  grid-column: 1/-1;
+  align-self: start;
+  margin: 0;
+}
+.card-copy > span,
+.link-card p {
+  font-size: 13px;
+  line-height: 1.4;
+}
+.grid .star {
+  right: 5px;
+  top: 10px;
+}
+.star svg {
+  width: 16px;
+}
+.cards.list {
+  grid-template-columns: 1fr;
+  gap: 5px;
+}
+.list .open-tool {
+  padding: 7px 44px 7px 12px;
+  gap: 10px;
+}
+.list .star {
+  right: 6px;
+}
+.list .card-copy {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  align-items: center;
+  gap: 12px;
+}
+.list .card-copy > span {
+  margin: 0;
+}
+.link-card {
+  padding: 14px;
+}
+.eyebrow {
+  margin-bottom: 10px;
+}
+.tool-nav {
+  margin-bottom: 10px;
+}
+.tool-nav .back {
+  margin: 0;
+  font-size: 13px;
+}
+.tool-heading {
+  gap: 11px;
+  margin-bottom: 17px;
+}
+.tool-heading h1 {
+  font-size: 23px;
+}
+.tool-heading p {
+  margin-top: 2px;
+  font-size: 13px;
+}
+.tool-heading .tool-icon {
+  width: 41px;
+  height: 41px;
+  border-radius: 10px;
+}
+.tool-heading .tool-icon svg {
+  width: 21px;
+}
+.tool-heading .star {
+  width: 33px;
+  height: 33px;
+  border-radius: 8px;
+}
+.pair-select {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--quiet);
+  font-size: 13px;
+}
+.pair-select select {
+  max-width: 168px;
+  background: var(--bg);
+  border: 0;
+  cursor: pointer;
+  min-height: 30px;
+}
+.workspace-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.workspace-grid.paired {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+:is(.bench, .preferences) {
+  container: bench / inline-size;
+  min-width: 0;
+  padding: 18px;
+  border-radius: 11px;
+  line-height: 1.4;
+}
+:is(.bench, .preferences) .stack,
+:is(.bench, .preferences) .fields,
+:is(.bench, .preferences) .twin {
+  gap: 12px;
+}
+:is(.bench, .preferences) .split {
+  gap: 18px;
+  grid-template-columns: minmax(215px, 0.67fr) minmax(0, 1.6fr);
+}
+:is(.bench, .preferences) .fields {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 135px), 1fr));
+  gap: 10px;
+}
+:is(.bench, .preferences) label,
+:is(.bench, .preferences) strong {
+  font-size: 13px;
+}
+:is(.bench, .preferences) label {
+  gap: 5px;
+}
+:is(.bench, .preferences) input:not([type="color"], [type="range"], [type="checkbox"], [type="file"]),
+:is(.bench, .preferences) select {
+  min-height: 34px;
+  font-size: 13px;
+  padding: 6px 9px;
+}
+:is(.bench, .preferences) input[type="color"] {
+  height: 34px;
+  width: 36px;
+}
+:is(.bench, .preferences) .swatch input[type="color"] {
+  height: 120px;
+  width: 100%;
+}
+:is(.bench, .preferences) .btn,
+:is(.bench, .preferences) .drop.compact {
+  min-height: 32px;
+  padding: 6px 10px;
+  font-size: 12.5px;
+  border-radius: 7px;
+}
+:is(.bench, .preferences) .btn.primary {
+  min-height: 35px;
+}
+:is(.bench, .preferences) .note {
+  font-size: 12.5px;
+}
+:is(.bench, .preferences) .metric {
+  padding: 12px;
+}
+:is(.bench, .preferences) .metric b {
+  font-size: 21px;
+}
+:is(.bench, .preferences) .row {
+  gap: 7px;
+}
+:is(.bench, .preferences) textarea,
+:is(.bench, .preferences) .code-block {
+  font-size: 13px;
+  line-height: 1.55;
+  padding: 12px;
+}
+:is(.bench, .preferences) .output,
+:is(.bench, .preferences) .editor {
+  gap: 8px;
+}
+:is(.bench, .preferences) .drop:not(.compact) {
+  min-height: 208px;
+}
+.bench .short-entry textarea {
+  min-height: 140px;
+}
+:is(.bench, .preferences) .tiny {
+  min-height: 98px;
+}
+:is(.bench, .preferences) .stage {
+  min-width: 0;
+}
+:is(.bench, .preferences) .scroll {
+  overflow: auto;
+  max-height: 55vh;
+  min-width: 0;
+}
+:is(.bench, .preferences) table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 13px;
+}
+:is(.bench, .preferences) :is(th, td) {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+:is(.bench, .preferences) th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--soft);
+}
+:is(.bench, .preferences) td {
+  color: var(--ink);
+}
+:is(.bench, .preferences) .tag {
+  font: 12px var(--mono);
+  color: var(--accent);
+}
+@container bench (max-width:680px) {
+  :is(.bench, .preferences) .split,
+  :is(.bench, .preferences) .twin {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :is(.bench, .preferences) textarea {
+    min-height: 210px;
+  }
+  :is(.bench, .preferences) .tiny {
+    min-height: 88px;
+  }
+}
+@media (max-width: 930px) {
+  :root {
+    --side: 0px;
+  }
+  .nav-link {
+    height: 40px;
+  }
+  .workspace-grid.paired {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 700px) {
+  :root {
+    --padding: 13px;
+  }
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .grid .open-tool {
+    display: flex;
+    gap: 8px;
+    padding: 11px;
+    align-items: flex-start;
+  }
+  .grid .card-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .grid strong {
+    padding-right: 0;
+  }
+  .grid .star {
+    right: 2px;
+    top: 5px;
+  }
+  .grid .card-copy > span {
+    font-size: 12px;
+  }
+  .list .card-copy {
+    display: block;
+  }
+  .list .open-tool {
+    padding-block: 11px;
+  }
+  .searchbox {
+    height: 37px;
+  }
+  .section-head :is(h1, h2) {
+    font-size: 20px;
+  }
+  :is(.bench, .preferences) {
+    padding: 12px;
+  }
+  :is(.bench, .preferences) .btn,
+  :is(.bench, .preferences) select,
+  :is(.bench, .preferences) .drop.compact {
+    min-height: 36px;
+  }
+  .pair-select select {
+    max-width: 122px;
+  }
+  .tool-heading h1 {
+    font-size: 21px;
+  }
+  .cards.resources {
+    grid-template-columns: 1fr;
+  }
+  .header-actions .resources-button {
+    padding-inline: 6px;
+  }
+}
+@media (max-width: 359px) {
+  .cards {
+    grid-template-columns: 1fr;
+  }
+}

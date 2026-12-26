@@ -191,6 +191,8 @@
     clearOutput();
     if (source.value) URL.revokeObjectURL(source.value.src);
   });
+
+  useIncoming((files) => open(files[0]!));
 </script>
 
 <template>
@@ -351,6 +353,11 @@
               <Download :size="16" />Download
               {{ id === "favicon" ? "ZIP" : format === "jpeg" ? "JPG" : format.toUpperCase() }}
             </button>
+            <ImageHandoff
+              v-if="output && id !== 'favicon'"
+              :id="id"
+              :blob="output"
+            />
             <p
               v-if="output"
               class="note"

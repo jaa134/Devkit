@@ -275,7 +275,7 @@
         :key="label"
         :text="text"
         :title="label"
-        small
+        inline
       />
     </div>
     <p
@@ -290,7 +290,7 @@
 <style scoped>
   .color-stage {
     padding: 0;
-    min-height: 220px;
+    min-height: 156px;
   }
   .color-stage div {
     position: absolute;

@@ -136,10 +136,15 @@
     },
     { immediate: true },
   );
+
+  useIncoming((files) => open(files[0]!));
 </script>
 
 <template>
-  <div class="stack">
+  <div
+    class="stack"
+    :class="{ 'short-entry': id === 'url' }"
+  >
     <template v-if="id === 'time'">
       <div class="fields">
         <label
@@ -171,17 +176,17 @@
         <OutputBox
           title="UTC · ISO 8601"
           :text="date.toISOString()"
-          small
+          inline
         />
         <OutputBox
           title="Local time"
           :text="date.toString()"
-          small
+          inline
         />
         <OutputBox
           title="Unix seconds"
           :text="String(date.getTime() / 1000)"
-          small
+          inline
         />
       </template>
       <p

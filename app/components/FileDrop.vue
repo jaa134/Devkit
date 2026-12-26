@@ -1,14 +1,26 @@
 <script setup lang="ts">
   import { UploadCloud } from "@lucide/vue";
 
-  defineProps<{ accept?: string; title?: string; hint?: string; compact?: boolean }>();
-  const emit = defineEmits<{ file: [value: File] }>();
+  const props = defineProps<{
+    multiple?: boolean;
+    accept?: string;
+    title?: string;
+    hint?: string;
+    compact?: boolean;
+  }>();
+
+  const emit = defineEmits<{ file: [value: File]; files: [value: File[]] }>();
   const input = ref<HTMLInputElement>();
   const drag = ref(false);
 
   function choose(files?: FileList | null) {
     drag.value = false;
-    if (files?.[0]) emit("file", files[0]);
+
+    if (files?.[0]) {
+      if (props.multiple) emit("files", [...files]);
+      else emit("file", files[0]);
+    }
+
     if (input.value) input.value.value = "";
   }
 </script>
@@ -19,6 +31,7 @@
       ref="input"
       hidden
       type="file"
+      :multiple="multiple"
       :accept="accept"
       :aria-label="title || 'Choose file'"
       @change="choose(input?.files)"

@@ -16,6 +16,8 @@
     Check,
     ArrowUpDown,
     SearchX,
+    Bookmark,
+    PanelRight,
   } from "@lucide/vue";
   import { categories, categoryKeys, tools } from "~~/lib/catalog";
 
@@ -47,6 +49,14 @@
     clearSearch,
   } = useLibrary();
 
+  const { saved, dialog: workspaceDialog } = installWorkspace(go);
+  const partner = ref("");
+  const pair = computed(() => tools.find((t) => t.id === partner.value && t.id !== active.value?.id));
+  const sortedTools = [...tools].sort((a, b) => a.title.localeCompare(b.title, "en"));
+  const combo = ref("P");
+  const destination = ref("pretty");
+  const choices = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+  watch(active, () => (partner.value = ""));
   const ready = ref(false);
   onMounted(() => (ready.value = true));
 
@@ -187,6 +197,14 @@
           <div class="header-actions">
             <button
               class="resources-button"
+              aria-label="Saved workspace"
+              title="Saved snippets, palettes and offline access"
+              @click="workspaceDialog?.showModal()"
+            >
+              <Bookmark :size="17" /><span>Saved</span>
+            </button>
+            <button
+              class="resources-button"
               :class="{ selected: isResources }"
               :aria-label="isResources ? 'Back to tools' : 'Resources'"
               @click="go(isResources ? 'all' : 'resources')"
@@ -210,12 +228,29 @@
           v-if="active"
           v-show="!searching"
         >
-          <button
-            class="back"
-            @click="go(backPage)"
-          >
-            <ArrowLeft :size="16" />{{ pages[backPage] }}
-          </button>
+          <div class="row apart tool-nav">
+            <button
+              class="back"
+              @click="go(backPage)"
+            >
+              <ArrowLeft :size="16" />{{ pages[backPage] }}
+            </button>
+            <label class="pair-select"
+              ><PanelRight :size="15" /><select
+                v-model="partner"
+                aria-label="Open a second tool"
+              >
+                <option value="">{{ pair ? "Close split view" : "Split view" }}</option>
+                <option
+                  v-for="t in sortedTools.filter((t) => t.id !== active?.id)"
+                  :key="t.id"
+                  :value="t.id"
+                >
+                  {{ t.title }}
+                </option>
+              </select></label
+            >
+          </div>
           <div class="tool-heading">
             <span
               class="tool-icon"
@@ -235,32 +270,18 @@
             />
           </div>
           <div
-            :key="active.id"
-            class="bench"
+            class="workspace-grid"
+            :class="{ paired: pair }"
           >
-            <LazyImageTools
-              v-if="(active.group === 'images' && active.id !== 'svg') || active.id === 'extract'"
-              :id="active.id"
+            <ToolBench
+              :key="active.id"
+              :tool="active"
             />
-            <LazyColorTools
-              v-else-if="active.group === 'colors'"
-              :id="active.id"
-            />
-            <LazyStyleTools
-              v-else-if="active.group === 'css'"
-              :id="active.id"
-            />
-            <LazyCodeTools
-              v-else-if="active.group === 'code' || active.id === 'svg'"
-              :id="active.id"
-            />
-            <LazyTextTools
-              v-else-if="active.group === 'text'"
-              :id="active.id"
-            />
-            <LazyConvertTools
-              v-else
-              :id="active.id"
+            <ToolBench
+              v-if="pair"
+              :key="'second-' + pair.id"
+              :tool="pair"
+              secondary
             />
           </div>
         </div>
@@ -453,7 +474,53 @@
         >
           {{ desc }}<kbd>{{ key }}</kbd>
         </div>
+        <div class="preferences stack">
+          <strong>Custom shortcuts</strong>
+          <div class="fields">
+            <label
+              >Alt + Shift +<select v-model="combo">
+                <option
+                  v-for="ch in choices"
+                  :key="ch"
+                >
+                  {{ ch }}
+                </option>
+              </select></label
+            >
+            <label
+              >Open tool<select v-model="destination">
+                <option
+                  v-for="t in sortedTools"
+                  :key="t.id"
+                  :value="t.id"
+                >
+                  {{ t.title }}
+                </option>
+              </select></label
+            >
+          </div>
+          <button
+            class="btn"
+            @click="saved.bindings[combo] = destination"
+          >
+            Assign shortcut
+          </button>
+          <div
+            v-for="(id, key) in saved.bindings"
+            :key="key"
+            class="row apart"
+          >
+            <small>Alt + Shift + {{ key }} · {{ tools.find((t) => t.id === id)?.title }}</small
+            ><button
+              class="btn"
+              @click="delete saved.bindings[key]"
+            >
+              Remove
+            </button>
+          </div>
+        </div>
       </div>
     </dialog>
+    <WorkspacePanel />
   </div>
 </template>

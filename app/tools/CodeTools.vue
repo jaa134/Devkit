@@ -126,6 +126,10 @@
     },
     { immediate: true },
   );
+
+  useIncoming(async (files) => {
+    input.value = await files[0]!.text();
+  });
 </script>
 
 <template>

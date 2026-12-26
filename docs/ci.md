@@ -73,7 +73,7 @@ Use an HTTPS site root if the address changes.
 ## Strict live verification
 
 CI checks the published commit. Each attempt compares the live `release.json` and homepage with the files in Git.
-It then checks the entry script, stylesheet, regex worker, icons, manifest and social image.
+It then checks the entry script, stylesheet, regex worker, offline worker, icons, manifest and social image.
 
 1. **Verify live site** polls for up to two minutes. Each request has a 15-second limit and uses a unique URL to avoid cached responses.
 2. After a failure, the verifier waits 5, 10, 20 and then 30 seconds between attempts. It rechecks the release and homepage before resuming unfinished files.

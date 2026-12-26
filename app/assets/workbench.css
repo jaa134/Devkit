@@ -33,7 +33,7 @@
   background: #563fbc;
   color: white;
 }
-.bench {
+:is(.bench, .preferences) {
   border: 1px solid var(--line);
   background: var(--panel);
   padding: clamp(18px, 2.4vw, 32px);
@@ -78,26 +78,26 @@
 .apart {
   justify-content: space-between;
 }
-.bench label,
-.bench strong,
-.bench summary {
+:is(.bench, .preferences) label,
+:is(.bench, .preferences) strong,
+:is(.bench, .preferences) summary {
   font-size: 14px;
   font-weight: 640;
 }
-.bench label {
+:is(.bench, .preferences) label {
   display: grid;
   gap: 7px;
   min-width: 0;
 }
-.bench label.inline {
+:is(.bench, .preferences) label.inline {
   display: flex;
   align-items: center;
   gap: 8px;
   cursor: pointer;
 }
-.bench input:not([type="color"], [type="range"], [type="checkbox"], [type="file"]),
-.bench select,
-.bench textarea,
+:is(.bench, .preferences) input:not([type="color"], [type="range"], [type="checkbox"], [type="file"]),
+:is(.bench, .preferences) select,
+:is(.bench, .preferences) textarea,
 .code-block {
   color: var(--text);
   background: var(--bg);
@@ -112,20 +112,20 @@
   min-height: 43px;
   line-height: 1.5;
 }
-.bench input[type="checkbox"] {
+:is(.bench, .preferences) input[type="checkbox"] {
   height: 16px;
   width: 16px;
   margin: 0;
   accent-color: var(--accent);
 }
-.bench input[type="range"] {
+:is(.bench, .preferences) input[type="range"] {
   accent-color: var(--accent);
   width: 100%;
   margin: 4px 0;
   min-height: 19px;
   cursor: pointer;
 }
-.bench input[type="color"] {
+:is(.bench, .preferences) input[type="color"] {
   border: 0;
   background: none;
   cursor: pointer;
@@ -133,11 +133,11 @@
   width: 42px;
   height: 42px;
 }
-.bench input[type="color"]::-webkit-color-swatch {
+:is(.bench, .preferences) input[type="color"]::-webkit-color-swatch {
   border: 1px solid var(--line);
   border-radius: 7px;
 }
-.bench input[type="color"]::-webkit-color-swatch-wrapper {
+:is(.bench, .preferences) input[type="color"]::-webkit-color-swatch-wrapper {
   padding: 0;
 }
 .color-field {
@@ -152,7 +152,7 @@
   font: 14px var(--mono);
   text-transform: uppercase;
 }
-.bench textarea,
+:is(.bench, .preferences) textarea,
 .code-block {
   font-family: var(--mono);
   font-size: 13px;
@@ -162,9 +162,9 @@
   padding: 15px;
   tab-size: 2;
 }
-.bench textarea:focus,
-.bench input:focus,
-.bench select:focus {
+:is(.bench, .preferences) textarea:focus,
+:is(.bench, .preferences) input:focus,
+:is(.bench, .preferences) select:focus {
   outline: 2px solid var(--focus);
   outline-offset: 1px;
 }
@@ -184,7 +184,7 @@
 .output {
   grid-template-rows: auto 1fr;
 }
-.bench .note,
+:is(.bench, .preferences) .note,
 .drop span {
   font-size: 13px;
   color: var(--quiet);
@@ -299,13 +299,13 @@
   .split {
     grid-template-columns: 1fr;
   }
-  .bench textarea {
+  :is(.bench, .preferences) textarea {
     min-height: 230px;
   }
-  .bench {
+  :is(.bench, .preferences) {
     padding: 16px;
   }
-  .bench .swatches {
+  :is(.bench, .preferences) .swatches {
     gap: 8px;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

@@ -1,24 +1,32 @@
 <script setup lang="ts">
-  import { Download } from "@lucide/vue";
-  import { download } from "~~/lib/browser";
-
-  defineProps<{ text: string; title?: string; file?: string; small?: boolean }>();
+  defineProps<{ text: string; title?: string; file?: string; small?: boolean; inline?: boolean }>();
 </script>
 
 <template>
-  <div class="stack output">
+  <div
+    v-if="inline"
+    class="single-result"
+  >
+    <div class="output inline-value">
+      <strong>{{ title }}</strong>
+      <pre>{{ text || "—" }}</pre>
+      <OutputActions
+        :text="text"
+        :title="title"
+      />
+    </div>
+  </div>
+  <div
+    v-else
+    class="stack output"
+  >
     <div class="row apart">
       <strong>{{ title || "Output" }}</strong>
-      <div class="row">
-        <CopyButton :text="text" /><button
-          v-if="file"
-          class="btn"
-          :disabled="!text"
-          @click="download(text, file)"
-        >
-          <Download :size="15" />Save
-        </button>
-      </div>
+      <OutputActions
+        :title="title"
+        :text="text"
+        :file="file"
+      />
     </div>
     <pre
       v-if="small"
@@ -34,3 +42,34 @@
     />
   </div>
 </template>
+
+<style scoped>
+  .single-result {
+    container-type: inline-size;
+  }
+  .inline-value {
+    display: grid;
+    grid-template-columns: minmax(65px, 0.3fr) minmax(0, 1fr) auto;
+    grid-template-rows: auto;
+    align-items: center;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--bg);
+    padding: 8px 10px;
+  }
+  .inline-value pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    margin: 0;
+    font: 13px/1.45 var(--mono);
+  }
+  @container (max-width: 420px) {
+    .inline-value {
+      grid-template-columns: 1fr auto;
+    }
+    .inline-value pre {
+      grid-row: 2;
+      grid-column: 1/-1;
+    }
+  }
+</style>

@@ -121,7 +121,7 @@ test("JSON, YAML, CSV, regex worker, QR generation and code formatting", async (
     .setInputFiles({ name: "names.csv", mimeType: "text/csv", buffer: Buffer.from("name,value\nAlpha,1") });
 
   await expect(output).toHaveValue(/"name": "Alpha"/);
-  await page.locator("select").last().selectOption("YAML");
+  await page.getByRole("combobox", { name: "To", exact: true }).selectOption("YAML");
   await expect(output).toHaveValue(/name: Alpha/);
   await start(page, "regex");
   await expect(output).toHaveValue(/#753eff/);

@@ -4,20 +4,28 @@
 
 Devkit uses Nuxt 4, Vue 3, TypeScript, npm, plain CSS, local variable fonts and Lucide icons. The library is prerendered at build time. A URL fragment selects the active tool so a static host can serve deep links without rewrites.
 
-| Change                                                 | Source                                            |
-| ------------------------------------------------------ | ------------------------------------------------- |
-| Names, icons, keywords, categories, external resources | [Catalog](../lib/catalog.ts)                      |
-| Search, routes, keyboard controls and preferences      | [Library state](../app/composables/useLibrary.ts) |
-| Sidebar, tool cards and workspace selection            | [App](../app/app.vue)                             |
-| Input controls and file handling                       | [Shared components](../app/components/)           |
-| Tool views                                             | [Vue tools](../app/tools/)                        |
-| Conversion, color, text and image logic                | [Library functions](../lib/)                      |
-| Typography, responsive layout and colors               | [Styles](../app/assets/)                          |
-| Release validation, publishing and live probes         | [Hosting scripts](../hosting/)                    |
+| Change                                                 | Source                                                |
+| ------------------------------------------------------ | ----------------------------------------------------- |
+| Names, icons, keywords, categories, external resources | [Catalog](../lib/catalog.ts)                          |
+| Search, routes, keyboard controls and preferences      | [Library state](../app/composables/useLibrary.ts)     |
+| Sidebar, tool cards and workspace selection            | [App](../app/app.vue)                                 |
+| Input controls and file handling                       | [Shared components](../app/components/)               |
+| Tool selection and dynamic imports                     | [Tool bench](../app/components/ToolBench.vue)         |
+| File transfers, shortcuts, snippets and copy history   | [Workspace state](../app/composables/useWorkspace.ts) |
+| Tool views                                             | [Vue tools](../app/tools/)                            |
+| Conversion, color, text and image logic                | [Library functions](../lib/)                          |
+| Typography, responsive layout and colors               | [Styles](../app/assets/)                              |
+| Release validation, publishing and live probes         | [Hosting scripts](../hosting/)                        |
 
 ## Adding a tool
 
 Choose a unique, stable tool ID in the catalog. Favorites, history and deep links use it. Add the controls to the appropriate tool component and put reusable transformations in `lib/`. Keep file contents in memory. Load large dependencies when the related tool opens. Add samples to [unit tests](../tests/unit/) and exercise interactions in [browser tests](../tests/e2e/).
+
+## Local data and offline mode
+
+Run `node scripts/browser-support.mjs` after updating `@mdn/browser-compat-data` to rebuild the checked-in search index. The index covers HTML, CSS, JavaScript, SVG and web APIs. It loads when the compatibility tool opens.
+
+The [release writer](../hosting/write-release.mjs) uses the Nuxt build ID and generated file list to produce the [offline worker](../hosting/offline.js). Test offline mode on the generated preview. Registration requires an explicit choice in Saved.
 
 ## Local checks
 

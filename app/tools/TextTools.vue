@@ -57,10 +57,17 @@
         return "";
     }
   });
+
+  useIncoming(async (files) => {
+    input.value = await files[0]!.text();
+  });
 </script>
 
 <template>
-  <div class="stack">
+  <div
+    class="stack"
+    :class="{ 'short-entry': id === 'slug' || id === 'case' }"
+  >
     <label v-if="id === 'case'"
       >Output case<select v-model="mode">
         <option

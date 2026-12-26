@@ -47,6 +47,7 @@ function checkout(t) {
 
   const files = {
     "index.html": html,
+    "sw.js": 'const buildId="build1"',
     "404.html": html,
     "200.html": html,
     "favicon.svg": "<svg/>",
@@ -176,6 +177,7 @@ test("the publisher refuses unexpected files, symlinks, missing assets and stale
 
   for (const file of [
     "icons/pinned-tab.svg",
+    "sw.js",
     "icons/maskable-512.png",
     "social-preview.png",
     "notices.txt",

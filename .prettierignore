@@ -13,3 +13,6 @@ public/
 # Playwright local output
 playwright-report/
 test-results/
+
+# Generated from MDN browser compatibility data
+lib/support.json
