@@ -269,7 +269,7 @@ export const tools = [
     "Diff Checker",
     "Compare two snippets and highlight changes.",
     Columns2,
-    "code text difference compare",
+    "code text difference compare json key order",
   ),
   tool(
     "count",

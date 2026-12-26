@@ -46,6 +46,7 @@
       v-else-if="tool.group === 'css'"
       :id="id"
     />
+    <LazyDiffChecker v-else-if="id === 'diff'" />
     <LazyCodeTools
       v-else-if="tool.group === 'code' || id === 'svg'"
       :id="id"

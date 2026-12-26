@@ -1,5 +1,4 @@
 <script setup lang="ts">
-  import { diffLines } from "diff";
   import { marked } from "marked";
   import { Download } from "@lucide/vue";
   import { prettyJson, safePreview, formatCode } from "~~/lib/code";
@@ -12,13 +11,11 @@
     svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">\n  <rect x="8" y="8" width="104" height="104" rx="28" fill="#8057ef"/>\n  <path d="M43 43 26 60l17 17m34-34 17 17-17 17M66 34 54 86" fill="none" stroke="white" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>\n</svg>',
     markdown: "# Frontend notes\n\nWrite **Markdown** here.\n\n- Design the layout\n- Check contrast\n- Test on mobile",
     html: "<style>\n  h1 { color: #bd9fff; }\n</style>\n<h1>Hello, world!</h1>\n<p>Edit the markup to preview it here.</p>",
-    diff: 'const theme = "dark";\nconst gap = 12;\n',
     regex: "color: #753eff;\nbackground: #fefefe;",
     format: 'const colors=["violet","teal"];function pick(i){return colors[i]}',
   };
 
   const input = ref(examples[id] || "");
-  const second = ref('const theme = "dark";\nconst gap = 16;\nconst width = 240;\n');
   const error = ref("");
   const result = ref("");
   const parser = ref("babel");
@@ -28,7 +25,6 @@
   const count = ref(0);
   const busy = ref(false);
   const svgUrl = ref("");
-  const diff = computed(() => (id === "diff" ? diffLines(input.value, second.value, { timeout: 500 }) : []));
 
   const extension = computed(() =>
     id === "format"
@@ -58,7 +54,7 @@
       result.value = "";
       count.value = 0;
       busy.value = false;
-      if (!input.value || id === "diff") return;
+      if (!input.value) return;
 
       if (id === "regex") {
         const worker = new Worker(new URL("../../lib/regex.worker.ts", import.meta.url), { type: "module" });
@@ -179,17 +175,11 @@
         v-model="input"
         :problem="id === 'json' ? error : undefined"
         :json="id === 'json'"
-        :title="id === 'diff' ? 'Original' : id === 'svg' ? 'SVG code' : 'Input'"
+        :title="id === 'svg' ? 'SVG code' : 'Input'"
         :accept="id === 'svg' ? '.svg' : '.txt,.json,.html,.js,.ts,.css,.jsx,.tsx,.md'"
       />
-      <EditorBox
-        v-if="id === 'diff'"
-        v-model="second"
-        title="Modified"
-        accept="text/*,.json,.ts,.js"
-      />
       <div
-        v-else-if="['svg', 'markdown', 'html'].includes(id)"
+        v-if="['svg', 'markdown', 'html'].includes(id)"
         class="stack"
       >
         <div class="row apart">
@@ -268,19 +258,6 @@
     >
       Valid JSON
     </p>
-    <template v-if="id === 'diff'">
-      <strong>Changes</strong>
-      <pre
-        v-if="diff"
-        class="code-block diff"
-      ><span v-for="(part,i) in diff" :key="i" :class="{added:part.added,removed:part.removed}">{{part.value}}</span></pre>
-      <p
-        v-else
-        class="error"
-      >
-        Comparison took too long. Try shorter snippets.
-      </p>
-    </template>
   </div>
 </template>
 
@@ -299,19 +276,7 @@
   .error {
     white-space: pre-wrap;
   }
-  .pass,
-  .added {
+  .pass {
     color: var(--good);
-  }
-  .added {
-    background: #0d67484b;
-  }
-  .removed {
-    background: #90233a61;
-    color: var(--bad);
-    text-decoration: line-through;
-  }
-  .diff span {
-    display: block;
   }
 </style>

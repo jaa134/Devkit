@@ -49,6 +49,8 @@ Use Contrast Checker for WCAG 2.2 text and interface thresholds. Select a target
 
 Universal Pretty Printer detects JSON, XML, HTML, CSS, JavaScript, TypeScript, SQL, YAML and GraphQL. Choose the language manually for ambiguous input. Adjust indentation, select a SQL dialect, or choose Minify. Select the line and column in a JSON error to jump to the problem. **Undo clear** restores the last cleared editor contents until you enter new text. JSON also supports an expandable tree with search and copy actions for paths and values. Use Keep to store a result locally or Save to download a file.
 
+In Diff Checker, enable **Ignore JSON key order** to compare objects regardless of key order or indentation. This also applies to objects inside arrays. Reordering array items still counts as a change. Both editors keep the original text. The setting starts off and is remembered in this browser.
+
 HTML, Markdown and Responsive Viewport previews disable scripts and remote assets. Paste HTML and CSS or open a local HTML file in Responsive Viewport. The SVG viewer previews the document as an image. Saving source preserves the supplied markup, so review files before embedding them elsewhere. The regex tester runs in a worker with a two-second timeout and displays up to 1,000 matches.
 
 File Converter supports JSON, YAML, CSV and TSV. Delimited data uses headers and reads cells as strings. Use flat objects for spreadsheet output and JSON or YAML for nested records. Base64 Converter handles UTF-8 text. Use File to Data URL for binary input.

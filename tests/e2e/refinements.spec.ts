@@ -146,3 +146,39 @@ test("compression compares results, meets a byte budget and sends the output alo
   await page.getByLabel("Target size (KB)").fill("1");
   await expect(page.getByText(/Target exceeded/)).toBeVisible();
 });
+
+test("JSON diff ignores only object order, preserves the inputs and remembers the option", async ({ page }) => {
+  await start(page, "diff");
+  const setting = page.getByRole("checkbox", { name: "Ignore JSON key order" });
+  const original = page.getByRole("textbox", { name: "Original", exact: true });
+  const modified = page.getByRole("textbox", { name: "Modified", exact: true });
+  const a = '{"layout":{"gap":12,"columns":3},"items":[1,2]}';
+  const b = '{"items":[1,2],"layout":{"columns":3,"gap":12}}';
+  await expect(setting).not.toBeChecked();
+  await original.fill(a);
+  await modified.fill(b);
+  await expect(page.locator(".diff .removed")).toHaveText(a);
+  await setting.check();
+  await expect(page.getByText("No differences", { exact: true })).toBeVisible();
+  await expect(original).toHaveValue(a);
+  await expect(modified).toHaveValue(b);
+
+  await modified.fill(b.replace("12", "16"));
+  await expect(page.locator(".diff .removed")).toHaveText('"gap": 12');
+  await expect(page.locator(".diff .added")).toHaveText('"gap": 16');
+  await modified.fill(b.replace("[1,2]", "[2,1]"));
+  await expect(page.locator(".diff .added").first()).toBeVisible();
+  await modified.fill('{"bad":}');
+  await expect(modified).toHaveAttribute("aria-invalid", "true");
+  await expect(page.getByRole("alert").getByRole("button", { name: /Line 1/ })).toBeVisible();
+  await expect(page.locator(".diff")).toHaveCount(0);
+  await modified.fill("");
+  await expect(page.getByText("Enter JSON in both editors to compare.")).toBeVisible();
+
+  await page.reload();
+  await expect(setting).toBeChecked();
+  await setting.uncheck();
+  await modified.fill("plain text");
+  await expect(page.locator(".diff .added")).toHaveText("plain text");
+  await expect(page.locator(".bench [role=alert]")).toHaveCount(0);
+});

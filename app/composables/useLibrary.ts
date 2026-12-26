@@ -8,7 +8,7 @@ const pages: Record<string, string> = {
   ...Object.fromEntries(categoryKeys.map((k) => [k, categories[k].name])),
 };
 
-function preference<T>(key: string, initial: T) {
+export function usePreference<T>(key: string, initial: T) {
   const value = shallowRef(initial);
 
   onMounted(() => {
@@ -47,10 +47,10 @@ function matches(text: string, query: string) {
 export function useLibrary(closeSplit: () => boolean) {
   const route = ref("all");
 
-  const favorites = preference<string[]>("favorites", []);
-  const recent = preference<string[]>("recent", []);
-  const layout = preference("view", "grid");
-  const sort = preference("sort", 0);
+  const favorites = usePreference<string[]>("favorites", []);
+  const recent = usePreference<string[]>("recent", []);
+  const layout = usePreference("view", "grid");
+  const sort = usePreference("sort", 0);
   const sortOptions = ["Popular", "Name (A–Z)", "Name (Z–A)", "Category"];
   const openSort = ref(false);
   const menu = ref(false);
