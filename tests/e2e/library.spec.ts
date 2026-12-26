@@ -125,7 +125,7 @@ test("JSON, YAML, CSV, regex worker, QR generation and code formatting", async (
   await expect(output).toHaveValue(/name: Alpha/);
   await start(page, "regex");
   await expect(output).toHaveValue(/#753eff/);
-  await page.getByLabel("Pattern").fill("[");
+  await page.getByRole("textbox", { name: "Pattern", exact: true }).fill("[");
   await expect(page.getByRole("alert")).toBeVisible();
   await start(page, "qr");
   await expect(page.locator(".stage img")).toHaveJSProperty("complete", true);
