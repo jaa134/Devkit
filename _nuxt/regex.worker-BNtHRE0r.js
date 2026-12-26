@@ -1,0 +1,2 @@
+self.onmessage=({data:t})=>{try{const e=new RegExp(t.pattern,t.flags),s=[];for(const n of t.input.matchAll(e.global?e:new RegExp(e.source,e.flags+"g")))if(s.push("["+n.index+"] "+JSON.stringify(n[0])+(n.length>1?"  Groups "+JSON.stringify(n.slice(1)):"")),!e.global||s.length===1e3)break;self.postMessage({text:s.length?s.join(`
+`):"No matches",count:s.length})}catch(e){self.postMessage({error:e instanceof Error?e.message:"Invalid expression"})}};

@@ -1,0 +1,56 @@
+{
+  "id": "/",
+  "name": "Devkit",
+  "short_name": "Devkit",
+  "lang": "en",
+  "description": "A browser-based frontend toolkit for images, colors, CSS, code, text and file conversion.",
+  "categories": [
+    "developer",
+    "utilities"
+  ],
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0d0f14",
+  "theme_color": "#0d0f14",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Image Compressor",
+      "url": "/#compress"
+    },
+    {
+      "name": "Color Picker",
+      "url": "/#picker"
+    },
+    {
+      "name": "JSON Formatter",
+      "url": "/#json"
+    }
+  ]
+}

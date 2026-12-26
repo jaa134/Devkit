@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://devkit.jacob-alspaw.com/sitemap.xml
