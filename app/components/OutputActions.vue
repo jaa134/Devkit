@@ -23,7 +23,7 @@
       v-if="text"
       class="btn"
       title="Save snippet"
-      aria-label="Save snippet"
+      aria-label="Keep · Save snippet"
       @click="saveAs(file || title || 'Snippet', text, file)"
     >
       Keep</button
