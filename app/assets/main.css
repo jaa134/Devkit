@@ -1262,3 +1262,52 @@ main {
     grid-template-columns: 1fr;
   }
 }
+
+.app.focus-mode {
+  --bar: 0px;
+  --side: 0px;
+  --max: 100%;
+}
+.focus-mode > aside,
+.focus-mode > .shell > header {
+  display: none;
+}
+.app .bench :is(.edit-surface textarea, .code-block, .diff, .formatted pre) {
+  font-size: var(--editor-font);
+  tab-size: var(--editor-indent);
+}
+.app .bench .edit-surface.numbered textarea {
+  padding-left: 56px;
+}
+.edit-surface {
+  position: relative;
+  min-width: 0;
+}
+.edit-surface textarea {
+  display: block;
+}
+.output > .edit-surface textarea {
+  height: 100%;
+}
+.no-wrap .bench :is(.formatted pre, .code-block) {
+  white-space: pre;
+  overflow: auto;
+}
+.stack > .row,
+.stack > .fields {
+  min-width: 0;
+}
+
+.bench .row label.inline:has(> input:not([type="checkbox"], [type="range"])) {
+  white-space: nowrap;
+  max-width: 100%;
+}
+.bench .row label.inline input:not([type="checkbox"]) {
+  min-width: 0;
+}
+
+@media (max-width: 640px) {
+  .tool-pane {
+    scroll-margin-top: calc(var(--bar) + 103px);
+  }
+}

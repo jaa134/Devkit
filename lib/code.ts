@@ -22,36 +22,56 @@ export function prettyJson(input: string, spaces: number) {
   return output;
 }
 
-export function sortedJsonForDiff(input: string) {
+export function sortedJsonForDiff(
+  input: string,
+  options: { sortKeys?: boolean; ignore?: string[]; matchBy?: string } = {},
+) {
   JSON.parse(input);
   // Read the validated tokens directly to preserve large numbers and repeated keys.
   // Colons, commas and whitespace outside strings are rebuilt for the comparison.
   const tokens = input.match(/"(?:[^"\\]|\\.)*"|[{}[\]]|[\w.+-]+/g)!;
   let index = 0;
 
-  function readValue(indent: string): string {
+  const ignore = new Set(options.ignore);
+  type Entry = { key: string; value: string; id?: string };
+
+  function readValue(indent: string, path: string): Omit<Entry, "key"> {
     const token = tokens[index++]!;
-    if (token !== "{" && token !== "[") return token.startsWith('"') ? JSON.stringify(JSON.parse(token)) : token;
+    if (token !== "{" && token !== "[")
+      return { value: token.startsWith('"') ? JSON.stringify(JSON.parse(token)) : token };
 
     const object = token === "{";
     const end = object ? "}" : "]";
-    const entries: { key: string; value: string }[] = [];
+    const entries: Entry[] = [];
     const padding = indent + "  ";
+    let id: string | undefined;
 
     while (tokens[index] !== end) {
-      const key = object ? JSON.parse(tokens[index++]!) : "";
-      entries.push({ key, value: readValue(padding) });
+      const key: string = object ? JSON.parse(tokens[index++]!) : "*";
+      const field = path ? path + "." + key : key;
+      const primitive = tokens[index]!;
+      const item = readValue(padding, field);
+      if (object && options.matchBy && key === options.matchBy && /^["\d-]/.test(primitive)) id = item.value;
+      if (object && (ignore.has(key) || ignore.has(field))) continue;
+      entries.push({ key, ...item });
     }
 
     index++;
-    if (!entries.length) return token + end;
-    if (object) entries.sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
+    if (!entries.length) return { value: token + end, id };
+    if (object && options.sortKeys !== false) entries.sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
+
+    if (!object && options.matchBy && entries.some((item) => item.id !== undefined)) {
+      const ids = new Set(entries.map((item) => item.id));
+      if (ids.has(undefined) || ids.has('""') || ids.size !== entries.length)
+        throw Error("Use unique, non-empty IDs for every item in " + (path || "the root array") + ".");
+      entries.sort((a, b) => (a.id! < b.id! ? -1 : 1));
+    }
 
     const lines = entries.map(({ key, value }) => padding + (object ? JSON.stringify(key) + ": " : "") + value);
-    return token + "\n" + lines.join(",\n") + "\n" + indent + end;
+    return { value: token + "\n" + lines.join(",\n") + "\n" + indent + end, id };
   }
 
-  return readValue("");
+  return readValue("", "").value;
 }
 
 export async function formatCode(input: string, parser: string, tabWidth: number) {

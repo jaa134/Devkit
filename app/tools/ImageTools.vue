@@ -1,7 +1,18 @@
 <script setup lang="ts">
   import { Download } from "@lucide/vue";
   import { decodeImage, download, message, readableSize } from "~~/lib/browser";
-  import { canvasFor, cropFor, encode, extractColors, fitImage, iconPack, limit } from "~~/lib/images";
+  import {
+    canvasFor,
+    cropFor,
+    encode,
+    cover,
+    smallestImage,
+    extension,
+    extractColors,
+    fitImage,
+    iconPack,
+    limit,
+  } from "~~/lib/images";
 
   const { id } = defineProps<{ id: string }>();
   const source = shallowRef<HTMLImageElement>();
@@ -17,8 +28,36 @@
   const mode = ref("quality");
   const target = ref(100);
   const resultQuality = ref<number>();
-  const budgeted = computed(() => id === "compress" && mode.value === "size" && format.value !== "png");
+
+  const budgeted = computed(
+    () => id === "compress" && mode.value === "size" && format.value !== "png" && format.value !== "auto",
+  );
+
   const count = ref(6);
+  const choices = shallowRef<Blob[]>([]);
+  const preset = ref("");
+
+  const presets = [
+    { title: "Instagram square", width: 1080, height: 1080 },
+    { title: "Instagram portrait", width: 1080, height: 1350 },
+    { title: "Stories & Reels", width: 1080, height: 1920 },
+    { title: "Open Graph", width: 1200, height: 630 },
+    { title: "YouTube thumbnail", width: 1280, height: 720 },
+    { title: "LinkedIn banner", width: 1584, height: 396 },
+    { title: "X header", width: 1500, height: 500 },
+  ];
+
+  function applyPreset() {
+    const item = presets.find((p) => p.title === preset.value);
+
+    if (!item) {
+      reset();
+      return;
+    }
+
+    bounds.value = { x: 0, y: 0, width: item.width, height: item.height };
+  }
+
   const aspect = ref(0);
   const w = computed(() => source.value?.naturalWidth || 1);
   const h = computed(() => source.value?.naturalHeight || 1);
@@ -38,12 +77,15 @@
     version++;
     clearTimeout(timer);
     output.value = undefined;
+    choices.value = [];
     resultQuality.value = undefined;
     if (preview.value) URL.revokeObjectURL(preview.value);
     preview.value = "";
   }
 
   function reset() {
+    preset.value = "";
+
     bounds.value =
       id === "crop" ? cropFor(w.value, h.value, aspect.value) : { width: w.value, height: h.value, x: 0, y: 0 };
   }
@@ -83,6 +125,7 @@
   }
 
   function resize(key: "width" | "height", value: number) {
+    preset.value = "";
     const rect = bounds.value;
     const cropping = id === "crop";
     const ratio = cropping ? aspect.value : lock.value ? w.value / h.value : 0;
@@ -114,6 +157,7 @@
   }
 
   function scaleImage(percent: number) {
+    preset.value = "";
     const factor = Math.min(percent / 100, 16384 / Math.max(w.value, h.value));
     bounds.value = { x: 0, y: 0, width: limit(w.value * factor, 16384), height: limit(h.value * factor, 16384) };
   }
@@ -168,19 +212,18 @@
             ctx.fillRect(0, 0, width, height);
           }
 
-          ctx.drawImage(
-            img,
-            x,
-            y,
-            id === "crop" ? width : w.value,
-            id === "crop" ? height : h.value,
-            0,
-            0,
-            width,
-            height,
-          );
+          const src = preset.value
+            ? cover(w.value, h.value, width, height)
+            : { x, y, width: id === "crop" ? width : w.value, height: id === "crop" ? height : h.value };
 
-          if (budgeted.value) {
+          ctx.drawImage(img, src.x, src.y, src.width, src.height, 0, 0, width, height);
+
+          if (format.value === "auto") {
+            const encoded = await smallestImage(ctx.canvas, quality.value);
+            if (current !== version) return;
+            choices.value = encoded;
+            result = encoded[0]!;
+          } else if (budgeted.value) {
             const type = format.value;
 
             const option = await fitImage(
@@ -208,8 +251,23 @@
 
   function save() {
     if (!output.value || !file.value) return;
-    const extension = id === "favicon" ? "zip" : format.value === "jpeg" ? "jpg" : format.value;
-    download(output.value, file.value.name.replace(/\.[^.]+$/, "") + "-" + id + "." + extension);
+    const ext = id === "favicon" ? "zip" : extension(output.value);
+    download(output.value, file.value.name.replace(/\.[^.]+$/, "") + "-" + id + "." + ext);
+  }
+
+  async function archive() {
+    if (!output.value || !file.value) return;
+    const list = choices.value.length ? choices.value : [output.value];
+    const stem = file.value.name.replace(/\.[^.]+$/, "").replace(/[^a-zA-Z0-9_-]+/g, "-") || "image";
+
+    try {
+      const { zipSync } = await import("fflate");
+      const entries: Record<string, Uint8Array> = {};
+      for (const item of list) entries[stem + "." + extension(item)] = new Uint8Array(await item.arrayBuffer());
+      download(new Blob([new Uint8Array(zipSync(entries, { level: 0 }))], { type: "application/zip" }), stem + ".zip");
+    } catch (e) {
+      error.value = message(e);
+    }
   }
 
   onUnmounted(() => {
@@ -265,6 +323,27 @@
             </p>
           </template>
           <template v-else>
+            <label v-if="id === 'resize'"
+              >Social preset<select
+                v-model="preset"
+                @change="applyPreset"
+              >
+                <option value="">Custom dimensions</option>
+                <option
+                  v-for="p in presets"
+                  :key="p.title"
+                  :value="p.title"
+                >
+                  {{ p.title }} · {{ p.width }} × {{ p.height }}
+                </option>
+              </select></label
+            >
+            <p
+              v-if="preset"
+              class="note"
+            >
+              Cropped from the center to fit without stretching.
+            </p>
             <template v-if="id === 'resize' || id === 'crop'">
               <label v-if="id === 'crop'"
                 >Aspect ratio<select
@@ -365,11 +444,18 @@
                 >
                   WebP
                 </option>
+                <option value="avif">AVIF</option>
+                <option
+                  v-if="compare"
+                  value="auto"
+                >
+                  Auto · smallest file
+                </option>
                 <option value="jpeg">JPG</option>
                 <option value="png">PNG · lossless</option>
               </select></label
             >
-            <label v-if="id === 'compress' && format !== 'png'"
+            <label v-if="id === 'compress' && format !== 'png' && format !== 'auto'"
               >Compression
               <select v-model="mode">
                 <option value="quality">Set quality</option>
@@ -419,15 +505,45 @@
               PNG uses lossless encoding. Choose a lossy format to adjust quality.
             </p>
           </template>
-          <template v-if="id !== 'extract'">
-            <button
-              class="btn primary"
-              :disabled="!output"
-              @click="save"
+          <div
+            v-if="format === 'auto'"
+            class="stack"
+          >
+            <p class="note">Smallest available export at this quality. JPG is skipped for transparent images.</p>
+            <p
+              v-if="!choices.length && !error"
+              role="status"
+              class="note"
             >
-              <Download :size="16" />Download
-              {{ id === "favicon" ? "ZIP" : format === "jpeg" ? "JPG" : format.toUpperCase() }}
-            </button>
+              Comparing formats…
+            </p>
+            <p
+              v-for="(choice, i) in choices"
+              :key="choice.type"
+              class="row apart note"
+            >
+              <strong>{{ extension(choice).toUpperCase() }}{{ i === 0 ? " · smallest" : "" }}</strong
+              >{{ readableSize(choice.size) }}
+            </p>
+          </div>
+          <template v-if="id !== 'extract'">
+            <div class="row">
+              <button
+                class="btn primary"
+                :disabled="!output"
+                @click="save"
+              >
+                <Download :size="16" />Download
+                {{ id === "favicon" ? "ZIP" : output ? extension(output).toUpperCase() : format.toUpperCase() }}
+              </button>
+              <button
+                v-if="output && (['image/avif', 'image/webp'].includes(output.type) || choices.length)"
+                class="btn"
+                @click="archive"
+              >
+                {{ choices.length ? "All formats ZIP" : "Save ZIP" }}
+              </button>
+            </div>
             <ImageHandoff
               v-if="id !== 'favicon'"
               :id="id"

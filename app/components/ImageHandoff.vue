@@ -19,6 +19,8 @@
         "vision",
         "exif",
         "favicon",
+        "watermark",
+        "pixeldiff",
       ].includes(t.id) && t.id !== id,
   );
 

@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import {
     LayoutGrid,
+    SlidersHorizontal,
     Star,
     History,
     BookOpen,
@@ -8,7 +9,6 @@
     Search,
     X,
     Menu,
-    ArrowLeft,
     ExternalLink,
     List,
     ShieldCheck,
@@ -46,13 +46,22 @@
     go,
     searchKey,
     clearSearch,
-  } = useLibrary(closeSplit);
+  } = useLibrary(closeSplit, () => {
+    focus.value = false;
+  });
 
-  const { saved, dialog: workspaceDialog, partner } = installWorkspace(go, () => active.value?.id);
-  const pair = computed(() => tools.find((t) => t.id === partner.value && t.id !== active.value?.id));
+  const {
+    saved,
+    dialog: workspaceDialog,
+    partner,
+    desk,
+    primary: current,
+  } = installWorkspace(go, () => active.value?.id);
+
+  const { tabs, focus, fontSize, indent, wrap } = desk;
+  const openTools = computed(() => tabs.value.map((id) => tools.find((t) => t.id === id)!));
   const sortedTools = [...tools].sort((a, b) => a.title.localeCompare(b.title, "en"));
   const splitPicker = ref<{ focus(): void }>();
-  const panelList = computed(() => (active.value ? (pair.value ? [active.value, pair.value] : [active.value]) : []));
 
   watch(partner, async (id) => {
     if (!id || !matchMedia("(max-width:930px)").matches) return;
@@ -75,7 +84,7 @@
   const combo = ref("P");
   const destination = ref("pretty");
   const choices = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
-  watch(active, () => (partner.value = ""));
+
   const ready = ref(false);
   onMounted(() => (ready.value = true));
 
@@ -87,6 +96,7 @@
 
   const shortcuts = computed(() => [
     [shortcut.value, "Focus search"],
+    ["Ctrl / ⌘ Shift P", "Workspace commands"],
     ["/", "Search outside an editor"],
     ["↑ ↓", "Move through results"],
     ["Enter", "Open selected result"],
@@ -105,6 +115,8 @@
   <div
     class="app"
     :data-ready="ready"
+    :class="{ 'focus-mode': focus && active && !searching, 'no-wrap': !wrap }"
+    :style="{ '--editor-font': fontSize + 'px', '--editor-indent': indent }"
   >
     <a
       class="skip"
@@ -179,6 +191,15 @@
         >
           <Keyboard :size="18" />Shortcuts<kbd>?</kbd>
         </button>
+        <button
+          class="nav-link"
+          @click="
+            menu = false;
+            desk.show('settings');
+          "
+        >
+          <SlidersHorizontal :size="18" />Workspace
+        </button>
         <div class="privacy"><ShieldCheck :size="18" />Runs locally</div>
       </div>
     </aside>
@@ -243,82 +264,30 @@
         ref="content"
         tabindex="-1"
       >
-        <div
-          v-if="active"
-          v-show="!searching"
-        >
-          <div
-            class="row apart tool-nav"
-            :class="{ 'split-nav': pair }"
+        <DeskToolbar
+          v-if="(active || tabs.length > 1) && !searching"
+          ref="splitPicker"
+          :active="active"
+          :favorites="favorites"
+          :back="pages[backPage]!"
+          @back="go(backPage)"
+          @close="closeSplit"
+        />
+        <div v-show="!searching && !!current">
+          <KeepAlive
+            v-for="tab in openTools"
+            :key="tab.id"
           >
-            <button
-              class="back"
-              @click="go(backPage)"
-            >
-              <ArrowLeft :size="16" />{{ pages[backPage] }}
-            </button>
-            <div class="split-controls">
-              <SplitPicker
-                ref="splitPicker"
-                v-model="partner"
-                :primary="active"
-                :favorites="favorites"
-              />
-              <button
-                v-if="pair"
-                class="btn close-split"
-                aria-label="Close split view"
-                title="Close split view (Esc)"
-                @click="closeSplit"
-              >
-                <X :size="15" /> Close split
-              </button>
-            </div>
-          </div>
-          <div
-            class="workspace-grid"
-            :class="{ paired: pair }"
-          >
-            <section
-              v-for="(tool, index) in panelList"
-              :key="(index ? 'second-' : '') + tool.id"
-              class="tool-pane"
-              :aria-label="tool.title"
-            >
-              <div class="tool-heading">
-                <span
-                  class="tool-icon"
-                  :class="tool.color"
-                  ><component
-                    :is="tool.icon"
-                    :size="26"
-                /></span>
-                <div>
-                  <component :is="index ? 'h2' : 'h1'">{{ tool.title }}</component>
-                  <p v-if="!pair">{{ tool.description }}</p>
-                </div>
-                <StarButton
-                  v-if="!index"
-                  :tool="tool"
-                  :saved="favorites.includes(tool.id)"
-                  @toggle="toggleStar(tool)"
-                />
-                <button
-                  v-else
-                  class="icon-button close-pane"
-                  :aria-label="'Close ' + tool.title + ' panel'"
-                  title="Close second panel"
-                  @click="closeSplit"
-                >
-                  <X :size="17" />
-                </button>
-              </div>
-              <ToolBench
-                :tool="tool"
-                :secondary="!!index"
-              />
-            </section>
-          </div>
+            <ToolPanes
+              v-if="tab.id === current"
+              :tool="tab"
+              :second="partner"
+              :ratio="desk.ratio.value"
+              :starred="favorites.includes(tab.id)"
+              @toggle="toggleStar(tab)"
+              @close="closeSplit"
+            />
+          </KeepAlive>
         </div>
         <template v-if="!active || searching">
           <button
@@ -557,5 +526,6 @@
       </div>
     </dialog>
     <WorkspacePanel />
+    <DeskDialog />
   </div>
 </template>

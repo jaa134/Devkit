@@ -19,7 +19,10 @@
   const error = ref("");
   const result = ref("");
   const parser = ref("babel");
-  const indentation = ref(2);
+  const { indent } = useWorkspace().desk;
+  const indentation = ref(indent.value);
+  watch(indent, (n) => (indentation.value = n));
+  if (id === "markdown" || id === "html") usePublishedOutput(() => ({ text: result.value, file: "preview.html" }));
   const pattern = ref("#[a-f0-9]{6}");
   const flags = ref("gi");
   const count = ref(0);

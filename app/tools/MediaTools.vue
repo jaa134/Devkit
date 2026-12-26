@@ -1,11 +1,53 @@
 <script setup lang="ts">
+  import { paint, type Stroke } from "~~/lib/brush";
   import { canvasFor, encode } from "~~/lib/images";
-  import { bundle, baseName, matrices, transformPixels, type ExportFormat } from "~~/lib/media";
+  import { bundle, batchName, baseName, matrices, transformPixels, type ExportFormat } from "~~/lib/media";
   import { decodeImage, download, message, readableSize } from "~~/lib/browser";
 
   const { id } = defineProps<{ id: string }>();
   const isBundle = ["batch", "responsive", "sprite"].includes(id);
-  const multiple = ["batch", "sprite", "compare"].includes(id);
+  const comparing = id === "compare" || id === "pixeldiff";
+  const multiple = ["batch", "sprite"].includes(id) || comparing;
+
+  const pattern = ref("{name}-{n}"),
+    renameOnly = ref(false);
+
+  const brush = ref("sample"),
+    brushSize = ref(30);
+
+  const strokes = shallowRef<Stroke[]>([]);
+  let drawing: Stroke | undefined;
+
+  function draw(e: PointerEvent, start = false) {
+    const canvas = stage.value,
+      img = photos.value[0];
+
+    if (id !== "remove" || !canvas || !img || brush.value === "sample" || original.value || (!start && !drawing))
+      return;
+    const rect = canvas.getBoundingClientRect();
+
+    const point = {
+      x: ((e.clientX - rect.left) * canvas.width) / rect.width,
+      y: ((e.clientY - rect.top) * canvas.height) / rect.height,
+    };
+
+    if (start) {
+      canvas.setPointerCapture(e.pointerId);
+      drawing = { restore: brush.value === "restore", size: brushSize.value, points: [] };
+      output.value = undefined;
+    }
+
+    if (!drawing) return;
+    drawing.points.push(point);
+    paint(canvas.getContext("2d")!, img, { ...drawing, points: drawing.points.slice(-2) });
+  }
+
+  function finish() {
+    if (!drawing) return;
+    strokes.value = [...strokes.value, drawing];
+    drawing = undefined;
+  }
+
   const files = shallowRef<File[]>([]);
   const photos = shallowRef<HTMLImageElement[]>([]);
   const output = shallowRef<Blob>();
@@ -53,7 +95,9 @@
     output.value = undefined;
     metadata.value = "";
     progress.value = 0;
-    const chosen = id === "compare" ? items.slice(0, 2) : multiple ? items : items.slice(0, 1);
+    drawing = undefined;
+    strokes.value = [];
+    const chosen = comparing ? items.slice(0, 2) : multiple ? items : items.slice(0, 1);
     files.value = chosen;
     release();
     if (isBundle) return;
@@ -84,11 +128,11 @@
   useIncoming(open);
 
   function add(file: File) {
-    open(id === "compare" && files.value.length === 1 ? [files.value[0]!, file] : [file]);
+    open(comparing && files.value.length === 1 ? [files.value[0]!, file] : [file]);
   }
 
   function sample(e: MouseEvent) {
-    if (id !== "remove" || !photos.value[0]) return;
+    if (brush.value !== "sample" || id !== "remove" || !photos.value[0]) return;
     const rect = (e.target as HTMLCanvasElement).getBoundingClientRect();
     const img = photos.value[0];
     const ctx = canvasFor(1, 1);
@@ -110,10 +154,10 @@
   }
 
   watch(
-    [photos, key, tolerance, mode],
+    [photos, key, tolerance, mode, strokes],
     (_, __, cleanup) => {
       const img = photos.value[0];
-      if (!img || isBundle || id === "compare" || id === "filter") return;
+      if (!img || isBundle || comparing || id === "filter") return;
       output.value = undefined;
       let stale = false;
 
@@ -134,6 +178,7 @@
             );
 
             ctx.putImageData(pixels, 0, 0);
+            for (const stroke of strokes.value) paint(ctx, img, stroke);
           }
 
           if (stage.value) {
@@ -143,7 +188,7 @@
           }
 
           const blob = await encode(ctx.canvas);
-          if (!stale) output.value = blob;
+          if (!stale && !drawing) output.value = blob;
         } catch (e) {
           if (!stale) error.value = message(e);
         }
@@ -157,7 +202,7 @@
     { flush: "post" },
   );
 
-  watch([size, format, quality, columns, list], () => {
+  watch([size, format, quality, columns, list, pattern, renameOnly], () => {
     archive.value = undefined;
     error.value = "";
   });
@@ -191,6 +236,8 @@
         list.value,
         columns.value,
         (n) => (progress.value = n),
+        pattern.value,
+        renameOnly.value,
       );
 
       if (token === generation) archive.value = result;
@@ -211,17 +258,17 @@
       accept="image/*"
       :title="
         files.length
-          ? id === 'compare' && files.length === 1
+          ? comparing && files.length === 1
             ? 'Choose second image'
             : 'Replace selection'
-          : id === 'compare'
+          : comparing
             ? 'Choose two images'
             : multiple
               ? 'Select or drop multiple images'
               : 'Choose or drop an image'
       "
       :hint="!files.length && id === 'remove' ? 'Best with a solid background.' : undefined"
-      @files="(items) => (items.length === 1 && id === 'compare' ? add(items[0]!) : open(items))"
+      @files="(items) => (items.length === 1 && comparing ? add(items[0]!) : open(items))"
       @file="add"
     />
     <p
@@ -239,7 +286,32 @@
       {{ error }}
     </p>
     <template v-if="isBundle">
-      <div class="fields">
+      <div
+        v-if="id === 'batch'"
+        class="stack"
+      >
+        <div class="fields">
+          <label
+            >Filename pattern<input
+              v-model="pattern"
+              :disabled="busy" /></label
+          ><label class="inline"
+            ><input
+              v-model="renameOnly"
+              type="checkbox"
+              :disabled="busy"
+            />Rename only · preserve original files</label
+          >
+        </div>
+        <p class="note">
+          Use {name} for the original stem, {n} for the index, or {nnn} for a padded number.
+          <template v-if="files[0]">First name · {{ batchName(pattern, files[0], 0) }}</template>
+        </p>
+      </div>
+      <div
+        v-if="!renameOnly"
+        class="fields"
+      >
         <label v-if="id === 'responsive'"
           >Widths in pixels<input
             v-model="list"
@@ -268,6 +340,13 @@
               v-model="format"
               :disabled="busy"
             >
+              <option value="avif">AVIF</option>
+              <option
+                v-if="id === 'batch'"
+                value="auto"
+              >
+                Auto · smallest per image
+              </option>
               <option value="jpeg">JPG</option>
               <option value="png">PNG</option>
               <option
@@ -288,7 +367,10 @@
           /></label>
         </template>
       </div>
-      <p class="note">
+      <p
+        v-if="!renameOnly"
+        class="note"
+      >
         {{
           id === "sprite"
             ? "Each image is fit into a transparent square tile."
@@ -330,8 +412,14 @@
         small
       />
     </template>
-    <template v-else-if="id === 'compare' && photos[0] && photos[1]">
+    <template v-else-if="comparing && photos[0] && photos[1]">
+      <PixelDiff
+        v-if="id === 'pixeldiff'"
+        :before="photos[0]"
+        :after="photos[1]"
+      />
       <ImageCompare
+        v-else
         :before="photos[0].src"
         :after="photos[1].src"
         left="Before"
@@ -345,7 +433,7 @@
       </button>
     </template>
     <div
-      v-else-if="photos[0] && id !== 'compare'"
+      v-else-if="photos[0] && !comparing"
       class="split"
     >
       <div
@@ -365,8 +453,44 @@
               min="0"
               max="255"
           /></label>
+          <label
+            >Preview tool<select
+              v-model="brush"
+              @change="original = false"
+            >
+              <option value="sample">Pick background</option>
+              <option value="restore">Restore brush</option>
+              <option value="erase">Erase brush</option>
+            </select></label
+          >
+          <label v-if="brush !== 'sample'"
+            >Brush diameter · {{ brushSize }} px<input
+              v-model.number="brushSize"
+              type="range"
+              min="1"
+              max="400"
+          /></label>
+          <div class="row">
+            <button
+              class="btn"
+              :disabled="!strokes.length"
+              @click="strokes = strokes.slice(0, -1)"
+            >
+              Undo stroke</button
+            ><button
+              class="btn"
+              :disabled="!strokes.length"
+              @click="strokes = []"
+            >
+              Reset strokes
+            </button>
+          </div>
           <p class="note">
-            Select a pixel in the preview. All matching colors become transparent, including those inside the subject.
+            {{
+              brush === "sample"
+                ? "Pick a color in the image to remove matching pixels. Use Restore brush to paint back details."
+                : "Drag on the image to paint. Brush sizes use original pixels."
+            }}
           </p>
         </template>
         <label v-else-if="id === 'vision'"
@@ -436,6 +560,11 @@
           v-show="id !== 'filter' && !original"
           ref="stage"
           :class="{ sample: id === 'remove' }"
+          @pointerdown="draw($event, true)"
+          @pointermove="draw($event)"
+          @pointerup="finish"
+          @pointercancel="finish"
+          @lostpointercapture="finish"
           @click="sample"
         />
       </div>
@@ -446,5 +575,6 @@
 <style scoped>
   .sample {
     cursor: crosshair;
+    touch-action: none;
   }
 </style>

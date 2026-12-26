@@ -17,6 +17,7 @@ function createWorkspace(go: (dest: string) => void, active: () => string | unde
   const drag = ref(false);
   const partner = ref("");
   const primary = computed(active);
+  const desk = createDesk(go, primary, partner);
   const pending = shallowRef<{ files: File[]; origin?: string; text?: string }>();
   const alongside = ref(false);
   const editing = ref<Snippet>();
@@ -45,6 +46,7 @@ function createWorkspace(go: (dest: string) => void, active: () => string | unde
   function send(id: string, files: File[], side = false) {
     pending.value = undefined;
     const secondary = !!primary.value && id !== primary.value && side;
+    desk.linked.value = false;
     delivery.value = { id, files, secondary };
     if (secondary) partner.value = id;
     else if (id !== primary.value) go(id + "/all");
@@ -178,6 +180,7 @@ function createWorkspace(go: (dest: string) => void, active: () => string | unde
   });
 
   return {
+    desk,
     delivery,
     partner,
     primary,
@@ -227,11 +230,17 @@ export function useIncoming(run: (files: File[]) => unknown) {
   const shared = useWorkspace();
   const secondary = inject(panelKey, false);
   const id = inject<string>("tool-id");
+  const tab = inject<string>("tab-id");
 
   watch(
     shared.delivery,
     (value) => {
-      if (value?.id && value.id === id && secondary === value.secondary) {
+      if (
+        value?.id &&
+        value.id === id &&
+        secondary === value.secondary &&
+        (!secondary || tab === shared.primary.value)
+      ) {
         shared.delivery.value = undefined;
         run(value.files);
       }

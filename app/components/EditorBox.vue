@@ -13,7 +13,10 @@
   }>();
 
   const emit = defineEmits<{ opened: [file: File] }>();
+  const locked = useEditorState(model, props.title || "Input");
+  const { numbers, wrap } = useWorkspace().desk;
   const cleared = ref("");
+
   const editor = ref<HTMLTextAreaElement>();
   const issue = computed(() => (props.problem && props.json ? jsonIssue(model.value) : undefined));
 
@@ -64,18 +67,24 @@
       <strong>{{ title || "Input" }}</strong>
       <div class="row">
         <FileDrop
-          v-if="accept"
+          v-if="accept && !locked"
           compact
           :accept="accept"
           title="Open"
           @file="load"
         /><button
+          v-if="!locked"
           class="btn"
           :disabled="!model && !cleared"
           @click="clear"
         >
           {{ !model && cleared ? "Undo clear" : "Clear" }}
         </button>
+        <span
+          v-else
+          class="tag"
+          >Live link</span
+        >
       </div>
     </div>
     <p
@@ -100,14 +109,26 @@
       </button>
       {{ issue?.message || problem }}
     </div>
-    <textarea
-      ref="editor"
-      v-model="model"
-      :aria-invalid="problem ? 'true' : undefined"
-      :aria-label="title || 'Input'"
-      spellcheck="false"
-      :placeholder="placeholder || 'Paste or type here…'"
-    />
+    <div
+      class="edit-surface"
+      :class="{ numbered: numbers }"
+    >
+      <LineGutter
+        v-if="numbers"
+        :area="editor"
+        :text="model"
+      />
+      <textarea
+        ref="editor"
+        v-model="model"
+        :readonly="locked"
+        :wrap="wrap ? 'soft' : 'off'"
+        :aria-invalid="problem ? 'true' : undefined"
+        :aria-label="title || 'Input'"
+        spellcheck="false"
+        :placeholder="placeholder || 'Paste or type here…'"
+      />
+    </div>
   </div>
 </template>
 

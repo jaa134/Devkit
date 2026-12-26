@@ -44,7 +44,7 @@ test("image transfers preserve crop dimensions and batch archives contain both i
   await go(page, "batch");
 
   await page
-    .locator(".bench input[type=file]")
+    .locator(".bench input[type=file][multiple]")
     .setInputFiles(["public/social-preview.png", "public/favicon-48x48.png"]);
 
   await page.getByRole("button", { name: "Generate ZIP" }).click();

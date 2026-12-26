@@ -9,8 +9,21 @@
 
 <template>
   <div class="bench">
+    <LazyDataTools
+      v-if="['schema', 'jsonpath', 'zod', 'i18n'].includes(id)"
+      :id="id"
+    />
+    <LazyInspectorTools
+      v-else-if="['specificity', 'variables', 'audit'].includes(id)"
+      :id="id"
+    />
+    <LazyIconLibrary v-else-if="id === 'icons'" />
+    <LazyFontPairing v-else-if="id === 'fonts'" />
+    <LazyCsvEditor v-else-if="id === 'csv'" />
+    <LazySizeAnalyzer v-else-if="id === 'bundle'" />
+    <LazyWatermarkEditor v-else-if="id === 'watermark'" />
     <LazyPrettyTools
-      v-if="['pretty', 'sql', 'types', 'tree'].includes(id)"
+      v-else-if="['pretty', 'sql', 'types', 'tree'].includes(id)"
       :id="id"
     />
     <LazySourceTools
@@ -18,7 +31,9 @@
       :id="id"
     />
     <LazyMediaTools
-      v-else-if="['remove', 'batch', 'compare', 'responsive', 'sprite', 'exif', 'vision', 'filter'].includes(id)"
+      v-else-if="
+        ['remove', 'batch', 'compare', 'pixeldiff', 'responsive', 'sprite', 'exif', 'vision', 'filter'].includes(id)
+      "
       :id="id"
     />
     <LazyFontTools v-else-if="id === 'font'" />

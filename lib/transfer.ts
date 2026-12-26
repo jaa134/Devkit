@@ -14,11 +14,12 @@ export function textTargets(name: string, text = "") {
   if (ext === "svg" || /^(?:<\?xml[^>]*>\s*)?<svg\b/i.test(source))
     targets.push("optimize", "component", "svg", "convert", "resize");
   else if (ext === "json" || source.startsWith("{") || source.startsWith("["))
-    targets.push("pretty", "tree", "types", "json", "file");
-  else if (ext === "csv" || ext === "tsv") targets.push("file");
+    targets.push("pretty", "tree", "types", "json", "file", "diff", "schema", "jsonpath", "zod", "i18n");
+  else if (ext === "csv" || ext === "tsv") targets.push("file", "csv");
   else if (ext === "yaml" || ext === "yml") targets.push("file", "pretty");
   else if (ext === "html" || ext === "htm" || /^<(?:!doctype|[a-z])/i.test(source))
-    targets.push("viewport", "jsx", "pretty", "headings", "html");
+    targets.push("viewport", "jsx", "pretty", "headings", "html", "audit");
+  else if (ext === "css") targets.push("variables", "pretty", "format");
   else if (ext === "md") targets.push("markdown");
   else if (ext === "sql") targets.push("sql", "pretty");
   else if (/^https?:\/\/\S+$/i.test(source)) targets.push("parseurl", "qr", "url");
@@ -32,8 +33,10 @@ export function fileTargets(files: File[]): ToolId[] {
   if (!file) return [];
 
   if (files.length > 1) {
+    if (files.length === 2 && files.every((item) => /\.json$/i.test(item.name))) return ["diff", "i18n", "schema"];
     if (files.every((item) => item.type.startsWith("image/")))
-      return files.length === 2 ? ["compare", "batch", "sprite"] : ["batch", "sprite"];
+      return files.length === 2 ? ["compare", "pixeldiff", "batch", "sprite"] : ["batch", "sprite"];
+    if (files.every((item) => /\.(?:js|mjs|css|woff2?|map|html|json|wasm)$/i.test(item.name))) return ["bundle"];
     return [];
   }
 
@@ -52,6 +55,8 @@ export function fileTargets(files: File[]): ToolId[] {
       "vision",
       "filter",
       "favicon",
+      "watermark",
+      "pixeldiff",
       "data",
     ];
   if (

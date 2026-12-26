@@ -2,7 +2,7 @@
 
 [![Nuxt 4](docs/images/badges/nuxt.svg)](nuxt.config.ts) [![Vue 3](docs/images/badges/vue.svg)](app/app.vue) [![TypeScript](docs/images/badges/typescript.svg)](tsconfig.json) [![Playwright](docs/images/badges/playwright.svg)](playwright.config.ts)
 
-**78 tools for frontend development.** Search eight categories, drop files onto the dashboard or open two tools side by side. The library and editors use a compact, dark layout. Files, colors and code are processed in the browser. The separate Resources page links to 18 external sites.
+**91 tools for frontend development.** Search eight categories, drop files onto the dashboard or open two tools side by side. The library and editors use a compact, dark layout. Files, colors and code are processed in the browser. The separate Resources page links to 18 external sites.
 
 [Run locally](#run-locally) · [Tool guide](docs/tools.md) · [Development](docs/development.md) · [CI](docs/ci.md) · [Hosting](hosting/README.md)
 
@@ -25,6 +25,7 @@ Open the address Nuxt prints. For the production build, run `npm run build`, `np
 ## Using the workspace
 
 - Press **⌘ K** or **Ctrl K** to search. Press **?** to assign keyboard shortcuts.
+- Select **+** to open a workspace tab. Use **Workspace** to save a layout, adjust the editor, or enable local draft saving. Open the command palette with **Ctrl + Shift + P** or **⌘ + Shift + P**.
 - Use **Split view** to search for a second tool or choose a suggested pairing. **Close split** returns to your first tool without losing its input.
 - Select **Keep** to name and save an output in your browser. Open **Saved** to manage snippets, copy history and offline access.
 - Open **Universal Pretty Printer** to format or minify nine languages. Switch to **Tree view** to search nested JSON.

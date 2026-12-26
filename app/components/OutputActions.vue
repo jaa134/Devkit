@@ -4,7 +4,8 @@
 
   const { saveAs, routeText } = useWorkspace();
   const id = inject<string>("tool-id");
-  defineProps<{ text: string; title?: string; file?: string }>();
+  const props = defineProps<{ text: string; title?: string; file?: string }>();
+  usePublishedOutput(() => ({ text: props.text, file: props.file || "result.txt" }));
 </script>
 
 <template>

@@ -20,7 +20,69 @@ export function canvasFor(width: number, height: number) {
   return ctx;
 }
 
-export async function encode(canvas: HTMLCanvasElement, type = "png", quality = 90) {
+function avif(canvas: HTMLCanvasElement, quality: number) {
+  const { width, height } = canvas;
+  const pixels = canvas.getContext("2d")!.getImageData(0, 0, width, height).data;
+
+  return new Promise<Blob>((resolve, reject) => {
+    const worker = new Worker(new URL("./avif.worker.ts", import.meta.url), { type: "module" });
+    const timer = setTimeout(() => fail("AVIF encoding timed out. Try a smaller image."), 90000);
+
+    function fail(reason: string) {
+      clearTimeout(timer);
+      worker.terminate();
+      reject(Error(reason));
+    }
+
+    worker.onerror = () => fail("Could not start the AVIF encoder.");
+
+    worker.onmessage = ({ data }) => {
+      if (data.error) return fail(data.error);
+      clearTimeout(timer);
+      worker.terminate();
+      resolve(new Blob([data.bytes], { type: "image/avif" }));
+    };
+
+    worker.postMessage({ width, height, pixels, quality }, { transfer: [pixels.buffer] });
+  });
+}
+
+export async function smallestImage(canvas: HTMLCanvasElement, quality: number) {
+  const pixels = canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height).data;
+  let opaque = true;
+
+  for (let i = 3; i < pixels.length; i += 4)
+    if (pixels[i] !== 255) {
+      opaque = false;
+      break;
+    }
+
+  const candidates: Blob[] = [];
+
+  for (const type of opaque ? ["png", "jpeg", "webp", "avif"] : ["png", "webp", "avif"]) {
+    try {
+      candidates.push(await encode(canvas, type, quality));
+    } catch {
+      /* Skip unavailable encoders. */
+    }
+  }
+
+  if (!candidates.length) throw Error("No encoder could process this image.");
+  return candidates.sort((a, b) => a.size - b.size);
+}
+
+export function extension(blob: Blob) {
+  return blob.type === "image/jpeg" ? "jpg" : blob.type.slice(6);
+}
+
+export function cover(w: number, h: number, width: number, height: number) {
+  const scale = Math.max(width / w, height / h);
+  return { x: (w - width / scale) / 2, y: (h - height / scale) / 2, width: width / scale, height: height / scale };
+}
+
+export async function encode(canvas: HTMLCanvasElement, type = "png", quality = 90): Promise<Blob> {
+  if (type === "avif") return avif(canvas, quality);
+  if (type === "auto") return (await smallestImage(canvas, quality))[0]!;
   const mime = "image/" + type;
   const result = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, mime, quality / 100));
   if (!result || result.type !== mime)

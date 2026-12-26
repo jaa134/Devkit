@@ -13,6 +13,15 @@
   const cursor = ref(0);
 
   const pairings: Partial<Record<ToolId, ToolId[]>> = {
+    schema: ["json", "tree", "jsonpath"],
+    jsonpath: ["tree", "json", "zod"],
+    zod: ["types", "schema", "mock"],
+    i18n: ["diff", "tree", "json"],
+    diff: ["json", "pretty", "i18n"],
+    csv: ["file", "pretty", "json"],
+    icons: ["svg", "component", "optimize"],
+    variables: ["tokens", "contrast", "specificity"],
+    audit: ["html", "headings", "aria"],
     pretty: ["tree", "types", "diff"],
     json: ["types", "tree", "file"],
     tree: ["pretty", "types", "json"],

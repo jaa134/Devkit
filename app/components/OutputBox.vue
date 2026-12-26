@@ -1,5 +1,7 @@
 <script setup lang="ts">
   defineProps<{ text: string; title?: string; file?: string; small?: boolean; inline?: boolean }>();
+  const { wrap, numbers } = useWorkspace().desk;
+  const area = ref<HTMLTextAreaElement>();
 </script>
 
 <template>
@@ -32,14 +34,26 @@
       v-if="small"
       class="code-block"
       >{{ text || "—" }}</pre>
-    <textarea
+    <div
       v-else
-      :value="text"
-      :aria-label="title || 'Output'"
-      readonly
-      spellcheck="false"
-      placeholder="Results appear here."
-    />
+      class="edit-surface"
+      :class="{ numbered: numbers }"
+    >
+      <LineGutter
+        v-if="numbers"
+        :area="area"
+        :text="text"
+      />
+      <textarea
+        ref="area"
+        :wrap="wrap ? 'soft' : 'off'"
+        :value="text"
+        :aria-label="title || 'Output'"
+        readonly
+        spellcheck="false"
+        placeholder="Results appear here."
+      />
+    </div>
   </div>
 </template>
 

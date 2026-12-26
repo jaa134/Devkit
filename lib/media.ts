@@ -1,8 +1,8 @@
-import { canvasFor, encode } from "./images";
+import { canvasFor, encode, extension } from "./images";
 import { decodeImage } from "./browser";
 import { zipSync, strToU8 } from "fflate";
 
-export type ExportFormat = "png" | "jpeg" | "webp";
+export type ExportFormat = "png" | "jpeg" | "webp" | "avif" | "auto";
 
 export function widths(value: string, natural: number) {
   const numbers = value
@@ -19,6 +19,16 @@ export function baseName(file: File) {
   return file.name.replace(/\.[^.]+$/, "").replace(/[^a-zA-Z0-9_-]+/g, "-") || "image";
 }
 
+export function batchName(pattern: string, file: File, index: number) {
+  const stem = (pattern.trim() || "{name}-{n}")
+    .replaceAll("{name}", baseName(file))
+    .replaceAll("{n}", String(index + 1))
+    .replaceAll("{nnn}", String(index + 1).padStart(3, "0"))
+    .replace(/[^a-zA-Z0-9_-]+/g, "-");
+
+  return stem || "image-" + (index + 1);
+}
+
 export async function bundle(
   files: File[],
   mode: string,
@@ -28,9 +38,11 @@ export async function bundle(
   list: string,
   cols: number,
   progress: (n: number) => void,
+  pattern = "{name}-{n}",
+  renameOnly = false,
 ) {
-  const items: Record<string, Uint8Array> = {};
-  const ext = format === "jpeg" ? "jpg" : format;
+  const items: Record<string, Uint8Array> = Object.create(null);
+
   let markup = "";
   const css: string[] = [];
 
@@ -40,6 +52,15 @@ export async function bundle(
       : undefined;
 
   for (const [i, file] of files.entries()) {
+    if (mode === "batch" && renameOnly) {
+      const ext = file.name.match(/\.[a-z0-9]+$/i)?.[0] || "";
+      const name = batchName(pattern, file, i) + ext;
+      if (Object.hasOwn(items, name)) throw Error("Duplicate name. Include {n} in the pattern.");
+      items[name] = new Uint8Array(await file.arrayBuffer());
+      progress(i + 1);
+      continue;
+    }
+
     const image = await decodeImage(file);
 
     try {
@@ -81,8 +102,15 @@ export async function bundle(
           }
 
           ctx.drawImage(image, 0, 0, width, ctx.canvas.height);
-          const name = baseName(file) + "-" + (mode === "responsive" ? width : i + 1) + "." + ext;
-          items[name] = new Uint8Array(await (await encode(ctx.canvas, format, quality)).arrayBuffer());
+          const blob = await encode(ctx.canvas, format, quality);
+
+          const name =
+            (mode === "responsive" ? baseName(file) + "-" + width : batchName(pattern, file, i)) +
+            "." +
+            extension(blob);
+
+          if (Object.hasOwn(items, name)) throw Error("Duplicate name. Include {n} in the pattern.");
+          items[name] = new Uint8Array(await blob.arrayBuffer());
           sources.push(name + " " + width + "w");
         }
 

@@ -44,7 +44,7 @@ function matches(text: string, query: string) {
     .every((word) => text.toLowerCase().includes(word));
 }
 
-export function useLibrary(closeSplit: () => boolean) {
+export function useLibrary(closeSplit: () => boolean, exitFocus: () => void) {
   const route = ref("all");
 
   const favorites = usePreference<string[]>("favorites", []);
@@ -179,7 +179,8 @@ export function useLibrary(closeSplit: () => boolean) {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
       e.preventDefault();
       menu.value = false;
-      input.value?.select();
+      exitFocus();
+      nextTick(() => input.value?.select());
       return;
     }
 
@@ -194,7 +195,8 @@ export function useLibrary(closeSplit: () => boolean) {
     if (e.key === "/") {
       e.preventDefault();
       menu.value = false;
-      input.value?.select();
+      exitFocus();
+      nextTick(() => input.value?.select());
     }
 
     if (e.key === "?") {
