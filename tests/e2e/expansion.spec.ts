@@ -141,6 +141,8 @@ test("compact library and color values fit without scrolling on desktop", async 
   await expect(values.last()).toBeInViewport();
   await page.getByLabel("Open a second tool").selectOption("time");
   await expect(page.locator(".bench").last().locator(".inline-value")).toHaveCount(3);
+  await page.getByLabel("Open a second tool").selectOption("gradient");
+  await expect(page.locator(".bench").last().locator("pre")).toBeInViewport({ ratio: 1 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1366);
 });
 

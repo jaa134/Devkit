@@ -179,7 +179,10 @@
     class="split"
     :class="{ even: id === 'tokens' }"
   >
-    <div class="stack">
+    <div
+      class="stack"
+      :class="{ 'control-grid': ['button', 'glass', 'animation', 'scale'].includes(id) }"
+    >
       <template v-if="id === 'tokens'">
         <div class="row apart">
           <strong>Tokens</strong

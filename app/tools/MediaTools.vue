@@ -362,7 +362,10 @@
       v-else-if="photos[0] && id !== 'compare'"
       class="split"
     >
-      <div class="stack">
+      <div
+        class="stack"
+        :class="{ 'control-grid': id === 'filter' || id === 'remove' }"
+      >
         <template v-if="id === 'remove'">
           <ColorField
             v-model="key"

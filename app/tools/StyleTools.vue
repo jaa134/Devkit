@@ -92,7 +92,10 @@
 
 <template>
   <div class="split">
-    <div class="stack">
+    <div
+      class="stack"
+      :class="{ 'control-grid': id !== 'shadow' }"
+    >
       <template v-if="id === 'gradient'">
         <label
           >Type<select v-model="radial">
@@ -137,7 +140,7 @@
         <div
           v-for="(l, i) in layers"
           :key="i"
-          class="stack"
+          class="stack control-grid"
         >
           <div class="row apart">
             <strong>Layer {{ i + 1 }}</strong
@@ -305,7 +308,7 @@
     min-width: 125px;
   }
   .stage {
-    min-height: 325px;
+    min-height: 250px;
   }
   .gradient .example {
     position: absolute;
@@ -337,7 +340,7 @@
   }
   .flex .example,
   .grid .example {
-    min-height: 260px;
+    min-height: 212px;
   }
   .example span {
     min-width: 28px;
@@ -355,5 +358,14 @@
   }
   .flex span:nth-child(2) {
     padding: 32px 18px;
+  }
+  @container bench (max-width: 680px) {
+    .stage {
+      min-height: 184px;
+    }
+    .grid .example,
+    .flex .example {
+      min-height: 152px;
+    }
   }
 </style>

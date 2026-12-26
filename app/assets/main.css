@@ -1015,6 +1015,13 @@ main {
   gap: 18px;
   grid-template-columns: minmax(215px, 0.67fr) minmax(0, 1.6fr);
 }
+.bench .control-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(158px, 40%)), 1fr));
+  align-items: center;
+}
+.control-grid > :is(.output, p, .handoff, .btn) {
+  grid-column: 1 / -1;
+}
 :is(.bench, .preferences) .fields {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 135px), 1fr));
   gap: 10px;
