@@ -13,7 +13,8 @@ function createWorkspace(go: (dest: string) => void, active: () => string | unde
     mode.value = next;
   }
 
-  const snippets = useWorkspaceSnippets();
+  const storage = useWorkspaceStorage();
+  const snippets = useWorkspaceSnippets(storage.items, storage.historyEnabled);
 
   const transfers = useWorkspaceTransfers({
     go,
@@ -27,12 +28,12 @@ function createWorkspace(go: (dest: string) => void, active: () => string | unde
 
   useWorkspaceShortcuts({
     go,
-    bindings: snippets.bindings,
+    bindings: storage.bindings,
     commands: () => show("actions"),
     cancelTransfer: transfers.cancel,
   });
 
-  return { primary, partner, notice, mode, show, tabs, editors, snippets, transfers, drag };
+  return { primary, partner, notice, mode, show, tabs, editors, storage, snippets, transfers, drag };
 }
 
 const workspaceKey: InjectionKey<ReturnType<typeof createWorkspace>> = Symbol("workspace");

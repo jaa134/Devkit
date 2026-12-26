@@ -1,6 +1,6 @@
 interface Shortcuts {
   go: (dest: string) => void;
-  bindings: ComputedRef<Record<string, string>>;
+  bindings: Ref<Record<string, string>>;
   commands: () => void;
   cancelTransfer: () => boolean;
 }

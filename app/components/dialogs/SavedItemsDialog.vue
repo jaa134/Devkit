@@ -1,17 +1,19 @@
 <script setup lang="ts">
   import { X, Trash2, Pencil, Undo2, ArrowRight } from "@lucide/vue";
 
-  const { saved, dialog, title, body, history, store, error, search, editing, draft, removed, remove, undoRemove } =
-    useWorkspace().snippets;
+  const { snippets, transfers, storage } = useWorkspace();
+  const { items, historyEnabled, error } = storage;
 
-  const { routeText } = useWorkspace().transfers;
+  const { dialog, title, body, history, store, search, editing, draft, removed, remove, undoRemove } = snippets;
+
+  const { routeText } = transfers;
 
   const nameInput = ref<HTMLInputElement>();
 
   const results = computed(() => {
     const q = search.value.trim().toLowerCase();
 
-    return saved.value.items.filter(
+    return items.value.filter(
       (item) => !q || item.title.toLowerCase().includes(q) || item.body.toLowerCase().includes(q),
     );
   });
@@ -85,7 +87,7 @@
         </p>
       </form>
       <div
-        v-if="saved.items.length || removed"
+        v-if="items.length || removed"
         class="preferences stack"
       >
         <div
@@ -101,7 +103,7 @@
           </button>
         </div>
         <input
-          v-if="saved.items.length"
+          v-if="items.length"
           v-model="search"
           type="search"
           aria-label="Search saved snippets"
@@ -152,7 +154,7 @@
       <div class="preferences stack">
         <label class="inline"
           ><input
-            v-model="saved.history"
+            v-model="historyEnabled"
             type="checkbox"
           />Keep a copy history for this tab</label
         >

@@ -3,7 +3,7 @@
   import { tools, toolById, type ToolId } from "~~/lib/catalog";
 
   const { shortcut, dialog } = useLibrary();
-  const { saved } = useWorkspace().snippets;
+  const { bindings } = useWorkspace().storage;
   const sortedTools = [...tools].sort((a, b) => a.title.localeCompare(b.title, "en"));
   const combo = ref("P");
   const destination = ref<ToolId>("pretty");
@@ -71,19 +71,19 @@
         </div>
         <button
           class="btn"
-          @click="saved.bindings[combo] = destination"
+          @click="bindings[combo] = destination"
         >
           Assign shortcut
         </button>
         <div
-          v-for="(id, key) in saved.bindings"
+          v-for="(id, key) in bindings"
           :key="key"
           class="row apart"
         >
           <small>Alt + Shift + {{ key }} · {{ toolById(id)?.title }}</small
           ><button
             class="btn"
-            @click="delete saved.bindings[key]"
+            @click="delete bindings[key]"
           >
             Remove
           </button>
