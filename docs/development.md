@@ -4,38 +4,49 @@
 
 Devkit uses Nuxt 4, Vue 3, TypeScript, npm, plain CSS, local variable fonts and Lucide icons. The library is prerendered at build time. A URL fragment selects the active tool so a static host can serve deep links without rewrites.
 
-| Change                                                          | Source                                                  |
-| --------------------------------------------------------------- | ------------------------------------------------------- |
-| Names, icons, keywords, categories, external resources          | [Catalog](../lib/catalog.ts)                            |
-| Search, routes, keyboard controls and preferences               | [Library state](../app/composables/useLibrary.ts)       |
-| Sidebar, tool cards and workspace selection                     | [App](../app/app.vue)                                   |
-| Input controls and file handling                                | [Shared controls](../app/components/shared/)            |
-| Tool selection and dynamic imports                              | [Tool bench](../app/components/workspace/ToolBench.vue) |
-| File transfers, shortcuts, snippets and copy history            | [Workspace state](../app/composables/useWorkspace.ts)   |
-| Workspace tabs, live results, panel layouts and editor settings | [Workspace controls](../app/composables/useDesk.ts)     |
-| Tool views                                                      | [Vue tools](../app/tools/)                              |
-| Conversion, color, text and image logic                         | [Library functions](../lib/)                            |
-| Typography, responsive layout and colors                        | [Styles](../app/assets/)                                |
-| Release validation, publishing and live probes                  | [Hosting scripts](../hosting/)                          |
+| Change                                                          | Source                                                |
+| --------------------------------------------------------------- | ----------------------------------------------------- |
+| Names, icons, keywords, categories, external resources          | [Catalog](../lib/catalog.ts)                          |
+| Page names, deep links, search and ordering                     | [Library functions](../lib/library.ts)                |
+| Navigation, keyboard controls and display preferences           | [Library state](../app/composables/useLibrary.ts)     |
+| Top-level layout and workspace selection                        | [App](../app/app.vue)                                 |
+| Library results, sorting and view controls                      | [Library screen](../app/components/screens/)          |
+| Header, sidebar, input controls and file handling               | [Shared components](../app/components/shared/)        |
+| Tool IDs and their lazy-loaded views                            | [Tool views](../app/tools/index.ts)                   |
+| Current tab, tool and split pane                                | [Tool panel](../app/composables/useToolPanel.ts)      |
+| File transfers, shortcuts, snippets and copy history            | [Workspace state](../app/composables/useWorkspace.ts) |
+| Workspace tabs, live results, panel layouts and editor settings | [Workspace controls](../app/composables/useDesk.ts)   |
+| Tool views                                                      | [Vue tools](../app/tools/)                            |
+| Conversion, color, text and image logic                         | [Tool functions](../lib/)                             |
+| Typography, responsive layout and colors                        | [Styles](../app/assets/)                              |
+| Release validation, publishing and live probes                  | [Hosting scripts](../hosting/)                        |
 
 ## Component organization
 
-Use `app/tools/` for complete tool views. Put the smaller Vue components used to build them in `app/components/`. Choose the folder by what the component does. A palette control still belongs in `colors/` when an image tool uses it.
+Group complete tool views by feature under `app/tools/`. Put the smaller Vue components used to build them in `app/components/`. Choose the folder by what the component does. A palette control still belongs in `colors/` when an image tool uses it.
 
-| Folder                                    | Responsibilities                                           | Examples                                       |
-| ----------------------------------------- | ---------------------------------------------------------- | ---------------------------------------------- |
-| [shared](../app/components/shared/)       | General controls used across features                      | FileDrop, CopyButton, ColorField, StarButton   |
-| [editors](../app/components/editors/)     | Text inputs, results, line numbers and JSON tree rendering | EditorBox, OutputBox, LineGutter, TreeBranch   |
-| [colors](../app/components/colors/)       | Palette display and export                                 | PaletteStrip, PaletteExport                    |
-| [images](../app/components/images/)       | Image comparison, pixel differences and transfers          | ImageCompare, PixelDiff, ImageHandoff          |
-| [workspace](../app/components/workspace/) | Tool placement, tabs and split view                        | ToolBench, ToolPanes, DeskToolbar, SplitPicker |
-| [dialogs](../app/components/dialogs/)     | Commands, settings, saved items and offline controls       | DeskDialog, WorkspacePanel, OfflineControl     |
+| Folder                                    | Responsibilities                                           | Examples                                        |
+| ----------------------------------------- | ---------------------------------------------------------- | ----------------------------------------------- |
+| [screens](../app/components/screens/)     | Library results and display controls                       | ToolLibrary, LibraryControls                    |
+| [shared](../app/components/shared/)       | App navigation and controls used across features           | AppHeader, LibrarySidebar, FileDrop, CopyButton |
+| [editors](../app/components/editors/)     | Text inputs, results, line numbers and JSON tree rendering | EditorBox, OutputBox, LineGutter, TreeBranch    |
+| [colors](../app/components/colors/)       | Palette display and export                                 | PaletteStrip, PaletteExport                     |
+| [images](../app/components/images/)       | Image comparison, pixel differences and transfers          | ImageCompare, PixelDiff, ImageHandoff           |
+| [workspace](../app/components/workspace/) | Tool placement, tabs and split view                        | ToolBench, ToolPanes, DeskToolbar, SplitPicker  |
+| [dialogs](../app/components/dialogs/)     | Commands, settings, saved items and offline controls       | DeskDialog, ShortcutDialog, WorkspacePanel      |
 
 [Nuxt](../nuxt.config.ts) scans both component roots with `pathPrefix: false`. Use a unique component filename across all folders so templates can refer to it by name without a directory prefix.
 
+The [app shell](../app/app.vue) creates library and workspace state once. Components access it through `useLibrary()` and `useWorkspace()`. [ToolBench](../app/components/workspace/ToolBench.vue) creates a separate context for each mounted tool. Use `useToolPanel()` to read the active tool ID and tab. The panel key keeps a split pane’s drafts separate from the primary tool’s drafts.
+
+[main.css](../app/assets/main.css) sets the import order. Put shared controls, editor surfaces and tool results in [workbench](../app/assets/workbench/). Use its container queries for changes that depend on pane width. Keep viewport rules in [responsive](../app/assets/responsive/) and tool-specific styles in the corresponding Vue file.
+
 ## Adding a tool
 
-Choose a unique, stable tool ID in the catalog. Favorites, history and deep links use it. Add the controls to the appropriate tool component and put reusable transformations in `lib/`. Keep file contents in memory. Load large dependencies when the related tool opens. Add samples to [unit tests](../tests/unit/) and exercise interactions in [browser tests](../tests/e2e/).
+1. Add a unique, stable ID to the [catalog](../lib/catalog.ts). Favorites, history and deep links use it.
+2. Choose a view in the appropriate [feature folder](../app/tools/) or add a new one. Put reusable transformations in `lib/`. Keep file contents in memory and load heavy dependencies when a tool opens.
+3. Map the ID to its `Lazy` component from `#components` in [the view registry](../app/tools/index.ts). Several tools can share one view. Type checking catches missing mappings and misspelled IDs.
+4. Add [unit tests](../tests/unit/) for the transformation and [browser tests](../tests/e2e/) for the controls. Check the tool on its own and alongside another tool in split view.
 
 ## Local data and offline mode
 

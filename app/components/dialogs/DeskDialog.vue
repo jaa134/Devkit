@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { X, ArrowUpRight } from "@lucide/vue";
-  import { tools, categories } from "~~/lib/catalog";
+  import { tools, categories, toolById } from "~~/lib/catalog";
   import { message } from "~~/lib/browser";
 
   const { desk, primary, partner, remember } = useWorkspace();
@@ -13,6 +13,8 @@
     notice,
     editor,
     output,
+    fontSizes,
+    indentSizes,
     fontSize,
     wrap,
     numbers,
@@ -29,7 +31,7 @@
     list = ref<HTMLElement>();
 
   function title(id: string) {
-    return tools.find((t) => t.id === id)?.title;
+    return toolById(id)?.title;
   }
 
   function reset() {
@@ -170,7 +172,7 @@
           <label
             >Font size<select v-model="fontSize">
               <option
-                v-for="n in [11, 12, 13, 14, 15, 16, 18, 20]"
+                v-for="n in fontSizes"
                 :key="n"
                 :value="n"
               >
@@ -181,7 +183,7 @@
           <label
             >Indentation<select v-model="indent">
               <option
-                v-for="n in [2, 4]"
+                v-for="n in indentSizes"
                 :key="n"
                 :value="n"
               >

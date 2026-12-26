@@ -4,7 +4,7 @@
   import { bundle, batchName, baseName, matrices, transformPixels, type ExportFormat } from "~~/lib/media";
   import { decodeImage, download, message, readableSize } from "~~/lib/browser";
 
-  const { id } = defineProps<{ id: string }>();
+  const { id } = useToolPanel();
   const isBundle = ["batch", "responsive", "sprite"].includes(id);
   const comparing = id === "compare" || id === "pixeldiff";
   const multiple = ["batch", "sprite"].includes(id) || comparing;

@@ -40,7 +40,7 @@ import {
   Laptop,
   Layers,
   ListTree,
-  Map,
+  Map as MapIcon,
   Monitor,
   MonitorSmartphone,
   MousePointer2,
@@ -581,7 +581,7 @@ export const tools = [
     "head html",
   ),
   tool("robots", "seo", "Robots.txt Generator", "Set crawler rules and include a sitemap URL.", Bot, "robot"),
-  tool("sitemap", "seo", "Sitemap Generator", "Turn a list of page URLs into an XML sitemap.", Map, "search"),
+  tool("sitemap", "seo", "Sitemap Generator", "Turn a list of page URLs into an XML sitemap.", MapIcon, "search"),
   tool(
     "vision",
     "seo",
@@ -799,6 +799,20 @@ export const latest = new Set<ToolId>([
 
 export type Tool = (typeof tools)[number];
 export type ToolId = Tool["id"];
+
+const index = new Map<string, Tool>(tools.map((tool) => [tool.id, tool]));
+
+export function toolById(id: string) {
+  return index.get(id);
+}
+
+export function isToolId(value: unknown): value is ToolId {
+  return typeof value === "string" && index.has(value);
+}
+
+export function toolsById(ids: readonly string[]) {
+  return ids.map(toolById).filter((tool) => tool !== undefined);
+}
 
 export const resources: [string, string, string, string][] = [
   ["Squoosh", "Compress and compare image codecs.", "https://squoosh.app/", "Images"],

@@ -1,0 +1,192 @@
+:is(.bench, .preferences) textarea,
+.code-block {
+  font-family: var(--mono);
+  font-size: 13px;
+  resize: vertical;
+  min-height: 340px;
+  tab-size: 2;
+  line-height: 1.55;
+  padding: 12px;
+}
+.code-block {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  resize: none;
+  min-height: 48px;
+  margin: 0;
+  max-height: 340px;
+  overflow: auto;
+}
+.output {
+  grid-template-rows: auto 1fr;
+}
+:is(.bench, .preferences) .note,
+.drop span {
+  font-size: 13px;
+  color: var(--quiet);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.error {
+  color: var(--bad);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.stage {
+  border: 1px solid var(--line);
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  min-height: 280px;
+  overflow: hidden;
+  padding: 18px;
+  position: relative;
+  border-radius: 9px;
+  min-width: 0;
+}
+.checkers {
+  background-color: #202126;
+  background-image: conic-gradient(#2c2d34 25%, transparent 0 50%, #2c2d34 0 75%, transparent 0);
+  background-size: 20px 20px;
+}
+.stage img,
+.stage canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 50vh;
+  object-fit: contain;
+}
+.swatches {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 134px), 1fr));
+}
+.swatch {
+  display: grid;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.swatch .sample,
+.swatch input[type="color"] {
+  width: 100%;
+  height: 152px;
+  border-radius: 9px;
+  display: block;
+  border: 1px solid #7978972e;
+}
+.swatch .row {
+  justify-content: space-between;
+  font: 600 13px var(--mono);
+}
+.swatch .copy {
+  width: 100%;
+  font-family: var(--mono);
+}
+.metric {
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--quiet);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  padding: 12px;
+}
+.metric b {
+  color: var(--text);
+  display: block;
+  margin-bottom: 3px;
+  font: 620 21px var(--display);
+}
+:is(.bench, .preferences) .note {
+  font-size: 12.5px;
+}
+:is(.bench, .preferences) .output,
+:is(.bench, .preferences) .editor {
+  gap: 8px;
+}
+.bench .short-entry textarea {
+  min-height: 140px;
+}
+:is(.bench, .preferences) .tiny {
+  min-height: 98px;
+}
+:is(.bench, .preferences) .scroll {
+  overflow: auto;
+  max-height: 55vh;
+  min-width: 0;
+}
+:is(.bench, .preferences) table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 13px;
+}
+:is(.bench, .preferences) :is(th, td) {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+:is(.bench, .preferences) th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--soft);
+}
+:is(.bench, .preferences) td {
+  color: var(--ink);
+}
+:is(.bench, .preferences) .tag {
+  font: 12px var(--mono);
+  color: var(--accent);
+}
+.bench :is(.output, .formatted) > .row > strong {
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.bench .row.output-actions {
+  gap: 4px;
+}
+.bench .row.output-actions .btn {
+  padding: 6px 8px;
+  gap: 5px;
+}
+.bench :is(.scroll, .code-block, .tree, .diff) {
+  scrollbar-color: #484f62 var(--bg);
+  scrollbar-width: thin;
+}
+.bench :is(.scroll, .code-block, .tree, .diff):focus-visible {
+  outline-offset: 1px;
+}
+.bench .scroll:has(> table) {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.bench tbody tr:hover {
+  background: color-mix(in srgb, var(--soft) 55%, transparent);
+}
+.bench .pair-inputs textarea {
+  min-height: clamp(155px, 26vh, 260px);
+}
+.app .bench :is(.edit-surface textarea, .code-block, .diff, .formatted pre) {
+  font-size: var(--editor-font);
+  tab-size: var(--editor-indent);
+}
+.app .bench .edit-surface.numbered textarea {
+  padding-left: 56px;
+}
+.edit-surface {
+  position: relative;
+  min-width: 0;
+}
+.edit-surface textarea {
+  display: block;
+}
+.output > .edit-surface textarea {
+  height: 100%;
+}
+.no-wrap .bench :is(.formatted pre, .code-block) {
+  white-space: pre;
+  overflow: auto;
+}

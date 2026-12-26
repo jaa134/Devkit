@@ -1,0 +1,280 @@
+.section-head {
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 13px;
+}
+.section-head :is(h1, h2),
+.subhead,
+.empty h2 {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font: 625 27px/1.25 var(--display);
+  letter-spacing: -0.032em;
+}
+.count {
+  background: color-mix(in srgb, var(--line) 65%, transparent);
+  color: var(--quiet);
+  border-radius: 7px;
+  font:
+    650 13px/23px "DM Sans Variable",
+    sans-serif;
+  padding: 0 8px;
+  letter-spacing: 0;
+}
+.controls {
+  gap: 8px;
+}
+.sort {
+  position: relative;
+}
+.sort-trigger {
+  gap: 9px;
+  font-size: 13.5px;
+  font-weight: 570;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  color: var(--ink);
+  padding: 0 11px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  height: 33px;
+}
+.dropdown {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 5;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  width: 168px;
+  padding: 5px;
+  box-shadow: 0 8px 25px #18172717;
+}
+.dropdown button {
+  justify-content: space-between;
+  font-size: 14px;
+  width: 100%;
+  border-radius: 7px;
+  padding: 9px;
+}
+.dropdown svg,
+.resources-button.selected {
+  color: var(--accent);
+}
+.switcher {
+  background: color-mix(in srgb, var(--line) 55%, var(--bg));
+  border: 1px solid var(--line);
+  padding: 3px;
+  gap: 2px;
+  border-radius: 9px;
+}
+.switcher button {
+  width: 32px;
+  justify-content: center;
+  color: var(--quiet);
+  border-radius: 6px;
+  height: 25px;
+}
+.switcher .on {
+  color: var(--accent);
+  background: var(--panel);
+  box-shadow: 0 1px 4px #25214119;
+}
+.cards {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 246px), 1fr));
+}
+.tool-card,
+.link-card {
+  position: relative;
+  scroll-margin-block: 90px 15px;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  background: var(--panel);
+  transition:
+    transform 0.18s,
+    box-shadow 0.18s,
+    border-color 0.18s;
+  border-radius: 9px;
+}
+.tool-card:hover,
+.link-card:hover,
+.focused {
+  background: #1c202a;
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+  box-shadow: 0 6px 18px #06040f30;
+}
+.focused {
+  outline: 2px solid var(--focus);
+}
+.open-tool,
+.link-card {
+  align-items: flex-start;
+  flex-direction: column;
+  text-align: left;
+  width: 100%;
+  height: 100%;
+  padding: 19px;
+  gap: 15px;
+  border-radius: inherit;
+}
+.tool-icon {
+  width: 37px;
+  height: 37px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--tone) 13%, var(--panel));
+  color: color-mix(in srgb, var(--tone) 49%, #fff);
+}
+.violet {
+  --tone: #7545ec;
+}
+.pink {
+  --tone: #df3a87;
+}
+.blue {
+  --tone: #3272e4;
+}
+.teal {
+  --tone: #009d84;
+}
+.amber {
+  --tone: #b17a00;
+}
+.orange {
+  --tone: #e67620;
+}
+.tool-card .star {
+  position: absolute;
+  right: 6px;
+  top: 10px;
+}
+.star {
+  color: #818599;
+}
+.star:hover,
+.star.saved {
+  color: #e6a313;
+}
+.card-copy strong,
+.link-card h3 {
+  display: block;
+  font: 620 14.5px/1.3 var(--display);
+  letter-spacing: -0.015em;
+}
+.card-copy > span,
+.link-card p,
+.tool-heading p,
+.resource-note,
+.empty p {
+  display: block;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--quiet);
+  margin-top: 5px;
+  letter-spacing: -0.006em;
+}
+.cards.list {
+  grid-template-columns: 1fr;
+  gap: 5px;
+}
+.list .open-tool {
+  align-items: center;
+  flex-direction: row;
+  padding: 7px 44px 7px 12px;
+  gap: 10px;
+}
+.list .star {
+  top: calc(50% - 17px);
+  right: 6px;
+}
+.list .card-copy > span {
+  margin: 0;
+}
+.link-card {
+  text-decoration: none;
+  border-radius: 9px;
+  padding: 14px;
+}
+.eyebrow {
+  font-size: 12px;
+  color: var(--accent);
+  font-weight: 650;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.resource-note {
+  margin: -4px 0 20px;
+}
+.subhead {
+  margin: 30px 0 14px;
+}
+.empty {
+  padding: 70px 16px;
+  text-align: center;
+  color: var(--quiet);
+  border: 1px dashed var(--line);
+  background: var(--panel);
+  border-radius: 16px;
+}
+.empty h2 {
+  justify-content: center;
+  margin: 16px 0 8px;
+  color: var(--text);
+  font-size: 22px;
+}
+.empty button {
+  margin: 20px auto 0;
+}
+.section-head :is(h1, h2) {
+  font-size: 23px;
+}
+.grid .open-tool {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  padding: 12px 13px;
+  gap: 7px 10px;
+  align-items: center;
+}
+.grid .tool-icon,
+.list .tool-icon {
+  height: 30px;
+  width: 30px;
+  border-radius: 7px;
+}
+.grid .tool-icon svg,
+.list .tool-icon svg {
+  width: 17px;
+  height: 17px;
+}
+.grid .card-copy {
+  display: contents;
+}
+.grid strong {
+  padding-right: 21px;
+}
+.grid .card-copy > span {
+  grid-column: 1/-1;
+  align-self: start;
+  margin: 0;
+}
+.card-copy > span,
+.link-card p {
+  font-size: 13px;
+  line-height: 1.4;
+}
+.star svg {
+  width: 16px;
+}
+.list .card-copy {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  align-items: center;
+  gap: 12px;
+}

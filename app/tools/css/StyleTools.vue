@@ -3,7 +3,7 @@
   import { Plus, Trash2 } from "@lucide/vue";
   import { formatHex8, rgb } from "culori";
 
-  const { id } = defineProps<{ id: string }>();
+  const { id } = useToolPanel();
   const colors = ref(["#745aff", "#fc709d"]);
   if (id === "gradient")
     useIncoming(async ([file]) => {

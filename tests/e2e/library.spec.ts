@@ -39,6 +39,27 @@ test("dark mode only, favorites, recent tools, keyboard search, and resource lin
   await expect(page.locator(".link-card")).toHaveCount(resources.length);
 });
 
+test("invalid display preferences fall back to supported settings and can be replaced", async ({ page }) => {
+  await page.addInitScript(() => {
+    if (localStorage.getItem("devkit-view") !== null) return;
+    localStorage.setItem("devkit-view", JSON.stringify("unsupported"));
+    localStorage.setItem("devkit-sort", "99");
+    localStorage.setItem("devkit-editor-size", "-10");
+    localStorage.setItem("devkit-editor-indent", "999");
+  });
+
+  await start(page);
+  await expect(page.getByRole("button", { name: "Grid view" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".app")).toHaveCSS("--editor-font", "13px");
+  await expect(page.locator(".app")).toHaveCSS("--editor-indent", "2");
+  await page.getByRole("button", { name: "Sort by Popular" }).click();
+  await page.getByRole("button", { name: "Name (Z–A)" }).click();
+  await page.getByRole("button", { name: "List view" }).click();
+  await page.reload();
+  await expect(page.locator(".cards.list")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Sort by Name (Z–A)" })).toBeVisible();
+});
+
 for (const group of categoryKeys) {
   test(group + " tools open from a card without errors or page overflow", async ({ page }) => {
     const errors: string[] = [];

@@ -3,7 +3,7 @@
   import { convertData, formats, units, base64, type DataFormat } from "~~/lib/convert";
   import { message, download, readableSize } from "~~/lib/browser";
 
-  const { id } = defineProps<{ id: string }>();
+  const { id } = useToolPanel();
 
   const input = ref(
     id === "qr"

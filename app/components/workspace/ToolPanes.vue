@@ -1,12 +1,11 @@
 <script setup lang="ts">
   import { X } from "@lucide/vue";
-  import { tools, type Tool } from "~~/lib/catalog";
+  import { toolById, type Tool } from "~~/lib/catalog";
 
   const props = defineProps<{ tool: Tool; second: string; ratio: number; starred: boolean }>();
   defineEmits<{ close: []; toggle: [] }>();
-  provide("tab-id", props.tool.id);
   const { desk } = useWorkspace();
-  const pair = computed(() => tools.find((t) => t.id === props.second && t.id !== props.tool.id));
+  const pair = computed(() => (props.second === props.tool.id ? undefined : toolById(props.second)));
   const panels = computed(() => (pair.value ? [props.tool, pair.value] : [props.tool]));
   const grid = ref<HTMLElement>();
 
@@ -83,8 +82,8 @@
         </button>
       </div>
       <ToolBench
-        :tool="item"
-        :secondary="!!index"
+        :id="item.id"
+        :tab="tool.id"
       />
     </section>
     <div

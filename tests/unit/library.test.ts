@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { tools, categories, resources } from "../../lib/catalog";
+import { tools, categories, resources, toolById, toolsById, isToolId, latest } from "../../lib/catalog";
+import { libraryResults, pageTitle, parseLibraryRoute } from "../../lib/library";
 import { prettyJson, formatCode } from "../../lib/code";
 import { colorValues, contrast, generateColors, scale } from "../../lib/color";
 import { base64, convertData, units } from "../../lib/convert";
@@ -16,6 +17,74 @@ test("routes are unique and reference an existing category", () => {
   }
 
   for (const item of resources) assert.equal(new URL(item[2]).protocol, "https:");
+});
+
+test("catalog lookups preserve tab order and ignore unknown tool IDs", () => {
+  for (const tool of tools) {
+    assert.ok(isToolId(tool.id));
+    assert.equal(toolById(tool.id), tool);
+  }
+
+  assert.equal(isToolId({ id: "json" }), false);
+  assert.equal(isToolId("__proto__"), false);
+
+  assert.deepEqual(
+    toolsById(["resize", "obsolete", "json"]).map((tool) => tool.id),
+    ["resize", "json"],
+  );
+});
+
+test("routes keep a valid return page and fall back to the full library for unknown paths", () => {
+  assert.deepEqual(parseLibraryRoute("json/favorites"), { active: toolById("json"), page: "favorites" });
+  assert.equal(parseLibraryRoute("json").page, "all");
+  assert.equal(parseLibraryRoute("json/unknown").page, "all");
+  assert.equal(pageTitle(parseLibraryRoute("recent").page), "Recently used");
+
+  for (const [key, category] of Object.entries(categories)) {
+    assert.equal(pageTitle(parseLibraryRoute(key).page), category.name);
+  }
+
+  for (const path of ["", "unknown", "constructor", "no-tool/code"]) {
+    assert.deepEqual(parseLibraryRoute(path), { active: undefined, page: "all" });
+  }
+});
+
+const defaults = { sort: 0, query: "", favorites: ["json", "resize"], recent: ["json", "resize", "compress"] };
+
+test("recent tools keep their order and other sections sort without changing the catalog", () => {
+  const original = tools.slice();
+  const recent = libraryResults({ ...defaults, page: "recent", sort: 1 });
+
+  assert.deepEqual(
+    recent.list.map((tool) => tool.id),
+    defaults.recent,
+  );
+
+  const favorites = libraryResults({ ...defaults, page: "favorites", sort: 1 });
+
+  assert.deepEqual(
+    favorites.list.map((tool) => tool.id),
+    ["resize", "json"],
+  );
+
+  assert.deepEqual(
+    libraryResults({ ...defaults, page: "colors" }).list,
+    tools.filter((tool) => tool.group === "colors"),
+  );
+
+  assert.deepEqual(new Set(libraryResults({ ...defaults, page: "new" }).list.map((tool) => tool.id)), latest);
+  assert.deepEqual(libraryResults({ ...defaults, page: "resources" }), { list: [], links: resources });
+  assert.deepEqual(tools, original);
+});
+
+test("search spans tools and resources, with a fallback for incomplete names", () => {
+  const search = (query: string) => libraryResults({ ...defaults, page: "favorites", query });
+  const results = search("  JSON   PRETTY ");
+  assert.ok(results.list.some((tool) => tool.id === "pretty"));
+  assert.ok(results.links.some(([name]) => name === "JSON Formatter"));
+  assert.equal(search("prttyprntr").list[0]?.id, "pretty");
+  assert.equal(search("Bundlephobia").links[0]?.[0], "Bundlephobia");
+  assert.deepEqual(search("no-such-tool-1234"), { list: [], links: [] });
 });
 
 test("JSON preserves strings, escapes, large integers and empty objects", () => {

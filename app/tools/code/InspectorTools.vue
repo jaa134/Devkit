@@ -2,7 +2,7 @@
   import { specificity, variables, auditHtml } from "~~/lib/inspect";
   import { message } from "~~/lib/browser";
 
-  const { id } = defineProps<{ id: string }>();
+  const { id } = useToolPanel();
 
   const input = ref(
     id === "specificity"

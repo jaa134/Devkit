@@ -14,7 +14,7 @@
     limit,
   } from "~~/lib/images";
 
-  const { id } = defineProps<{ id: string }>();
+  const { id } = useToolPanel();
   const source = shallowRef<HTMLImageElement>();
   const file = shallowRef<File>();
   const output = shallowRef<Blob>();

@@ -1,0 +1,69 @@
+@media (max-width: 780px) {
+  .twin {
+    grid-template-columns: 1fr;
+  }
+  :is(.bench, .preferences) textarea {
+    min-height: 230px;
+  }
+  :is(.bench, .preferences) .swatches {
+    gap: 8px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .swatch {
+    padding: 7px;
+  }
+  .swatch .sample,
+  .swatch input[type="color"] {
+    height: 95px;
+  }
+  .swatch .row {
+    font-size: 12px;
+  }
+}
+@container bench (max-width: 960px) {
+  .bench .output-actions button.btn:not(.copy) span {
+    display: none;
+  }
+  .bench .output-actions button.btn:not(.copy) {
+    width: 34px;
+    justify-content: center;
+  }
+}
+@container bench (min-width:290px) and (max-width:680px) {
+  .bench .stack.image-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+  }
+  .bench .image-controls > label:only-of-type {
+    grid-column: 1/-1;
+  }
+}
+@container bench (max-width:680px) {
+  .bench .pair-inputs .editor textarea {
+    min-height: 106px;
+  }
+  .bench .stack:not(.editor, .output),
+  .bench .fields,
+  .bench .control-grid {
+    gap: 10px;
+  }
+  .bench .stage {
+    min-height: clamp(170px, 50cqw, 245px);
+  }
+  .bench .metric {
+    padding: 10px;
+  }
+  .bench .btn:not(.primary) {
+    min-height: 34px;
+  }
+  :is(.bench, .preferences) .split,
+  :is(.bench, .preferences) .twin {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :is(.bench, .preferences) textarea {
+    min-height: clamp(132px, 20vh, 170px);
+  }
+  :is(.bench, .preferences) .tiny {
+    min-height: 88px;
+  }
+}

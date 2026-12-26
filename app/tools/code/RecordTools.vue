@@ -3,7 +3,7 @@
   import { fromJsonLines, jsonPatch, markdownTable, toJsonLines } from "~~/lib/records";
   import { message } from "~~/lib/browser";
 
-  const { id } = defineProps<{ id: string }>();
+  const { id } = useToolPanel();
   const patch = id === "patch";
   const table = id === "tablemd";
 

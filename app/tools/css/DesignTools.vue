@@ -3,7 +3,7 @@
   import { tokenOutput, typeScale, type Token } from "~~/lib/design";
   import { message } from "~~/lib/browser";
 
-  const { id } = defineProps<{ id: string }>();
+  const { id } = useToolPanel();
   const speed = ref(650);
   const run = ref(0);
   const control = ref([0.25, 0.1, 0.25, 1]);

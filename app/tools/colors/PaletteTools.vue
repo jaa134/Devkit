@@ -4,7 +4,7 @@
   import { contrast } from "~~/lib/color";
   import { swatchValues } from "~~/lib/transfer";
 
-  const { id } = defineProps<{ id: string }>();
+  const { id } = useToolPanel();
   const mix = id === "mixer";
 
   const first = ref("#8C76FF"),

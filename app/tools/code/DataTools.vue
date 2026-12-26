@@ -3,7 +3,7 @@
   import { message } from "~~/lib/browser";
   import type { SchemaDraft } from "@cfworker/json-schema";
 
-  const { id } = defineProps<{ id: string }>();
+  const { id } = useToolPanel();
   const pair = id === "schema" || id === "i18n";
 
   const input = ref(
@@ -61,7 +61,7 @@
           } else if (id === "zod") {
             result.value = toZod(value, name.value);
           } else {
-            job = new Worker(new URL("../../lib/query.worker.ts", import.meta.url), { type: "module" });
+            job = new Worker(new URL("../../../lib/query.worker.ts", import.meta.url), { type: "module" });
 
             timeout = setTimeout(() => {
               job?.terminate();

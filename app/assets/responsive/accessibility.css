@@ -1,0 +1,9 @@
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+  .tool-card:hover,
+  .link-card:hover {
+    transform: none;
+  }
+}

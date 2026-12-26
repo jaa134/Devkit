@@ -14,7 +14,7 @@
   import { message, readableSize } from "~~/lib/browser";
   import "highlight.js/styles/github-dark.css";
 
-  const { id } = defineProps<{ id: string }>();
+  const { id } = useToolPanel();
   const lang = ref<Language | "Auto">(id === "sql" ? "SQL" : "Auto");
   const input = ref(samples[id === "sql" ? "SQL" : "JSON"]);
   const effective = computed(() => (lang.value === "Auto" ? detectLanguage(input.value) : lang.value));

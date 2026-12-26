@@ -1,13 +1,12 @@
 <script setup lang="ts">
   import { ArrowLeft, X, Plus, Maximize2, Minimize2, Command, Settings2, Link2 } from "@lucide/vue";
-  import { tools, type Tool } from "~~/lib/catalog";
+  import type { Tool } from "~~/lib/catalog";
 
   const props = defineProps<{ active?: Tool; favorites: string[]; back: string }>();
   defineEmits<{ back: []; close: [] }>();
   const { partner, desk } = useWorkspace();
-  const { tabs, linked, focus, compatible, notice } = desk;
+  const { openTools, linked, focus, compatible, notice } = desk;
   const picker = ref<{ focus(): void }>();
-  const openTools = computed(() => tabs.value.map((id) => tools.find((t) => t.id === id)!));
   const tabBar = ref<HTMLElement>();
 
   watch(
@@ -27,7 +26,7 @@
 
 <template>
   <div
-    v-if="tabs.length > 1"
+    v-if="openTools.length > 1"
     ref="tabBar"
     class="tab-list"
     aria-label="Open tools"

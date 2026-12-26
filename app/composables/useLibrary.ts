@@ -1,58 +1,23 @@
-import { latest, categoryKeys, categories, tools, resources, type Tool } from "~~/lib/catalog";
+import type { InjectionKey } from "vue";
+import { isToolId, type Tool, type ToolId } from "~~/lib/catalog";
+import { parseLibraryRoute, libraryResults, sortOptions, type LibraryPage } from "~~/lib/library";
 
-const pages: Record<string, string> = {
-  all: "All tools",
-  new: "New tools",
-  favorites: "Favorites",
-  recent: "Recently used",
-  resources: "Resources",
-  ...Object.fromEntries(categoryKeys.map((k) => [k, categories[k].name])),
-};
-
-export function usePreference<T>(key: string, initial: T) {
-  const value = shallowRef(initial);
-
-  onMounted(() => {
-    try {
-      const parsed = JSON.parse(localStorage.getItem("devkit-" + key) ?? "null");
-      if (
-        Array.isArray(initial)
-          ? Array.isArray(parsed) && parsed.every((id) => tools.some((t) => t.id === id))
-          : typeof parsed === typeof initial
-      )
-        value.value = parsed;
-    } catch {
-      /* Keep in memory if storage is unavailable. */
-    }
-
-    watch(value, (now) => {
-      try {
-        localStorage.setItem("devkit-" + key, JSON.stringify(now));
-      } catch {
-        /* Session only. */
-      }
-    });
-  });
-
-  return value;
+function isToolList(value: unknown): value is ToolId[] {
+  return Array.isArray(value) && value.every(isToolId);
 }
 
-function matches(text: string, query: string) {
-  return query
-    .toLowerCase()
-    .trim()
-    .split(/\s+/)
-    .every((word) => text.toLowerCase().includes(word));
-}
+function createLibrary(closeSplit: () => boolean, exitFocus: () => void) {
+  const route = shallowRef(parseLibraryRoute("all"));
+  const favorites = usePreference<ToolId[]>("favorites", [], isToolList);
+  const recent = usePreference<ToolId[]>("recent", [], isToolList);
+  const layout = usePreference("view", "grid", (value) => value === "grid" || value === "list");
 
-export function useLibrary(closeSplit: () => boolean, exitFocus: () => void) {
-  const route = ref("all");
+  const sort = usePreference(
+    "sort",
+    0,
+    (value) => typeof value === "number" && Number.isInteger(value) && value >= 0 && value < sortOptions.length,
+  );
 
-  const favorites = usePreference<string[]>("favorites", []);
-  const recent = usePreference<string[]>("recent", []);
-  const layout = usePreference("view", "grid");
-  const sort = usePreference("sort", 0);
-  const sortOptions = ["Popular", "Name (A–Z)", "Name (Z–A)", "Category"];
   const openSort = ref(false);
   const menu = ref(false);
   const query = ref("");
@@ -62,58 +27,20 @@ export function useLibrary(closeSplit: () => boolean, exitFocus: () => void) {
   const dialog = ref<HTMLDialogElement>();
   const content = ref<HTMLElement>();
   const shortcut = ref("Ctrl K");
-  const active = computed(() => tools.find((t) => t.id === route.value.split("/")[0]));
-
-  const page = computed(() => {
-    const id = active.value ? route.value.split("/")[1] : route.value;
-    return id && Object.hasOwn(pages, id) ? id : "all";
-  });
-
+  const active = computed(() => route.value.active);
+  const page = computed(() => route.value.page);
   const backPage = computed(() => (page.value === "resources" ? "all" : page.value));
   const searching = computed(() => !!query.value.trim());
   const isResources = computed(() => page.value === "resources" && !searching.value);
 
-  const list = computed(() => {
-    const items = tools.filter((t) =>
-      searching.value
-        ? matches([t.title, t.description, t.keywords, categories[t.group].name].join(" "), query.value)
-        : page.value === "new"
-          ? latest.has(t.id)
-          : page.value === "favorites"
-            ? favorites.value.includes(t.id)
-            : page.value === "recent"
-              ? recent.value.includes(t.id)
-              : page.value === "all" || page.value === t.group,
-    );
-
-    if (searching.value && !items.length && query.value.trim().length >= 3) {
-      const q = query.value.trim().toLowerCase().replace(/\s/g, "");
-
-      const score = (name: string) => {
-        let i = 0,
-          gaps = 0;
-
-        for (const c of name.toLowerCase()) {
-          if (c === q[i]) i++;
-          else if (i > 0 && i < q.length) gaps++;
-        }
-
-        return i === q.length ? gaps : Infinity;
-      };
-
-      items.push(...tools.filter((t) => score(t.title) < Infinity).sort((a, b) => score(a.title) - score(b.title)));
-    }
-
-    if (page.value === "recent" && !searching.value)
-      items.sort((a, b) => recent.value.indexOf(a.id) - recent.value.indexOf(b.id));
-    else if (sort.value === 1 || sort.value === 2)
-      items.sort((a, b) => (sort.value === 1 ? 1 : -1) * a.title.localeCompare(b.title, "en"));
-    else if (sort.value === 3) items.sort((a, b) => categoryKeys.indexOf(a.group) - categoryKeys.indexOf(b.group));
-    return items;
-  });
-
-  const links = computed(() =>
-    resources.filter((item) => isResources.value || (searching.value && matches(item.join(" "), query.value))),
+  const results = computed(() =>
+    libraryResults({
+      page: page.value,
+      query: query.value,
+      sort: sort.value,
+      favorites: favorites.value,
+      recent: recent.value,
+    }),
   );
 
   function toggleStar(t: Tool) {
@@ -127,12 +54,12 @@ export function useLibrary(closeSplit: () => boolean, exitFocus: () => void) {
     focusIndex.value = -1;
   }
 
-  let lastList: { page: string; top: number } | undefined;
+  let lastList: { page: LibraryPage; top: number } | undefined;
 
   function handleRoute() {
     const previous = active.value;
     if (!previous && !searching.value) lastList = { page: page.value, top: window.scrollY };
-    route.value = location.hash.slice(1) || "all";
+    route.value = parseLibraryRoute(location.hash.slice(1));
     clearSearch();
     menu.value = false;
     openSort.value = false;
@@ -144,6 +71,12 @@ export function useLibrary(closeSplit: () => boolean, exitFocus: () => void) {
   function go(dest: string) {
     if ((location.hash.slice(1) || "all") === dest) handleRoute();
     else location.hash = dest;
+  }
+
+  function focusSearch() {
+    menu.value = false;
+    exitFocus();
+    nextTick(() => input.value?.select());
   }
 
   function keyHandler(e: KeyboardEvent) {
@@ -181,9 +114,7 @@ export function useLibrary(closeSplit: () => boolean, exitFocus: () => void) {
 
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
       e.preventDefault();
-      menu.value = false;
-      exitFocus();
-      nextTick(() => input.value?.select());
+      focusSearch();
       return;
     }
 
@@ -197,9 +128,7 @@ export function useLibrary(closeSplit: () => boolean, exitFocus: () => void) {
 
     if (e.key === "/") {
       e.preventDefault();
-      menu.value = false;
-      exitFocus();
-      nextTick(() => input.value?.select());
+      focusSearch();
     }
 
     if (e.key === "?") {
@@ -213,14 +142,15 @@ export function useLibrary(closeSplit: () => boolean, exitFocus: () => void) {
   }
 
   function searchKey(e: KeyboardEvent) {
-    const n = list.value.length + links.value.length;
+    const { list, links } = results.value;
+    const n = list.length + links.length;
     if (!searching.value || !n) return;
 
     if (e.key === "Enter") {
       e.preventDefault();
       const i = Math.max(focusIndex.value, 0);
-      const tool = list.value[i];
-      const link = links.value[i - list.value.length];
+      const tool = list[i];
+      const link = links[i - list.length];
       if (tool) go(tool.id + "/" + backPage.value);
       else if (link) window.open(link[2], "_blank", "noopener,noreferrer");
     } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
@@ -258,7 +188,6 @@ export function useLibrary(closeSplit: () => boolean, exitFocus: () => void) {
     favorites,
     layout,
     sort,
-    sortOptions,
     openSort,
     menu,
     query,
@@ -273,12 +202,24 @@ export function useLibrary(closeSplit: () => boolean, exitFocus: () => void) {
     backPage,
     searching,
     isResources,
-    list,
-    links,
-    pages,
+    results,
     toggleStar,
     go,
     searchKey,
     clearSearch,
   };
+}
+
+const libraryKey: InjectionKey<ReturnType<typeof createLibrary>> = Symbol("library");
+
+export function installLibrary(closeSplit: () => boolean, exitFocus: () => void) {
+  const library = createLibrary(closeSplit, exitFocus);
+  provide(libraryKey, library);
+  return library;
+}
+
+export function useLibrary() {
+  const library = inject(libraryKey);
+  if (!library) throw new Error("Library controls require installLibrary in the app shell.");
+  return library;
 }

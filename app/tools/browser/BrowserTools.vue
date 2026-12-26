@@ -6,7 +6,7 @@
   import { message } from "~~/lib/browser";
   import { Trash2 } from "@lucide/vue";
 
-  const { id } = defineProps<{ id: string }>();
+  const { id } = useToolPanel();
 
   const input = ref(
     id === "agent"

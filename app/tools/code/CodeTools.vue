@@ -4,7 +4,7 @@
   import { prettyJson, safePreview, formatCode } from "~~/lib/code";
   import { download, message } from "~~/lib/browser";
 
-  const { id } = defineProps<{ id: string }>();
+  const { id } = useToolPanel();
 
   const examples: Record<string, string> = {
     json: '{"tool":"Devkit","features":["images","colors","code"],"local":true}',
@@ -60,7 +60,7 @@
       if (!input.value) return;
 
       if (id === "regex") {
-        const worker = new Worker(new URL("../../lib/regex.worker.ts", import.meta.url), { type: "module" });
+        const worker = new Worker(new URL("../../../lib/regex.worker.ts", import.meta.url), { type: "module" });
         busy.value = true;
 
         const timeout = setTimeout(() => {

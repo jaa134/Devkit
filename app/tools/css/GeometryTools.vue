@@ -2,7 +2,7 @@
   import { fitRatio, tileStyle } from "~~/lib/geometry";
   import { message } from "~~/lib/browser";
 
-  const { id } = defineProps<{ id: string }>();
+  const { id } = useToolPanel();
 
   const kind = ref("Grid"),
     size = ref(28),

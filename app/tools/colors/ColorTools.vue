@@ -5,7 +5,7 @@
   import { contrast, scale, colorValues, generateColors, normalizeHex, contrastSuggestion } from "~~/lib/color";
   import { decodeImage, message } from "~~/lib/browser";
 
-  const { id } = defineProps<{ id: string }>();
+  const { id } = useToolPanel();
   const color = ref("#7654F5");
   const foreground = ref("#D3C2FF");
   const background = ref("#2D1E51");

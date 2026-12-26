@@ -3,7 +3,7 @@
   import { download } from "~~/lib/browser";
 
   const { saveAs, routeText } = useWorkspace();
-  const id = inject<string>("tool-id");
+  const { id } = useToolPanel();
   const props = defineProps<{ text: string; title?: string; file?: string }>();
   usePublishedOutput(() => ({ text: props.text, file: props.file || "result.txt" }));
 </script>

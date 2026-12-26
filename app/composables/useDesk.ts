@@ -1,14 +1,14 @@
-import { tools } from "~~/lib/catalog";
+import { isToolId, toolsById } from "~~/lib/catalog";
 import { textTargets } from "~~/lib/transfer";
 import { message } from "~~/lib/browser";
 
 export type Arrangement = { name: string; primary: string; secondary: string; ratio: number };
 type Output = { text: string; file: string };
 type Active = ComputedRef<string | undefined>;
-const valid = (id: string) => tools.some((t) => t.id === id);
 
 export function createDesk(go: (dest: string) => void, primary: Active, partner: Ref<string>) {
   const tabs = ref<string[]>([]);
+  const openTools = computed(() => toolsById(tabs.value));
 
   const ratio = ref(50),
     focus = ref(false),
@@ -18,10 +18,12 @@ export function createDesk(go: (dest: string) => void, primary: Active, partner:
   const dialog = ref<HTMLDialogElement>();
   const showing = ref(false);
   const mode = ref<"settings" | "tabs" | "actions">("actions");
-  const fontSize = usePreference("editor-size", 13);
+  const fontSizes = [11, 12, 13, 14, 15, 16, 18, 20];
+  const indentSizes = [2, 4];
+  const fontSize = usePreference("editor-size", 13, (size) => typeof size === "number" && fontSizes.includes(size));
   const wrap = usePreference("editor-wrap", true);
   const numbers = usePreference("editor-numbers", false);
-  const indent = usePreference("editor-indent", 2);
+  const indent = usePreference("editor-indent", 2, (size) => typeof size === "number" && indentSizes.includes(size));
   const autosave = usePreference("editor-drafts", false);
   const notice = ref("");
   const layouts = ref<Arrangement[]>([]);
@@ -155,8 +157,8 @@ export function createDesk(go: (dest: string) => void, primary: Active, partner:
           (l) =>
             l &&
             typeof l.name === "string" &&
-            valid(l.primary) &&
-            (!l.secondary || valid(l.secondary)) &&
+            isToolId(l.primary) &&
+            (!l.secondary || isToolId(l.secondary)) &&
             l.primary !== l.secondary &&
             l.ratio >= 30 &&
             l.ratio <= 70,
@@ -183,7 +185,7 @@ export function createDesk(go: (dest: string) => void, primary: Active, partner:
   onUnmounted(() => window.removeEventListener("keydown", key));
 
   return {
-    tabs,
+    openTools,
     open,
     close,
     ratio,
@@ -194,6 +196,8 @@ export function createDesk(go: (dest: string) => void, primary: Active, partner:
     showing,
     dialog,
     show,
+    fontSizes,
+    indentSizes,
     fontSize,
     wrap,
     numbers,
@@ -215,10 +219,7 @@ export function createDesk(go: (dest: string) => void, primary: Active, partner:
 export function useEditorState(model: Ref<string>, label: string) {
   const { desk, primary, partner } = useWorkspace();
   const { inputs, autosave, linked, notice } = desk;
-  const tab = inject<string>("tab-id")!;
-  const id = inject<string>("tool-id")!;
-  const secondary = tab !== id;
-  const key = secondary ? tab + "/" + id : tab;
+  const { tab, id, secondary, key } = useToolPanel();
   const first = !inputs.has(key);
   if (first) inputs.set(key, model);
   const locked = computed(() => first && secondary && primary.value === tab && partner.value === id && linked.value);
@@ -254,8 +255,8 @@ export function useEditorState(model: Ref<string>, label: string) {
 
 export function usePublishedOutput(get: () => Output) {
   const { outputs } = useWorkspace().desk;
-  const tab = inject<string>("tab-id");
-  if (!tab || tab !== inject<string>("tool-id")) return;
+  const { tab, secondary } = useToolPanel();
+  if (secondary) return;
   let latest: Output | undefined;
 
   watch(

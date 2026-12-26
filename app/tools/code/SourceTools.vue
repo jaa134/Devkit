@@ -3,7 +3,7 @@
   import { formatCode } from "~~/lib/code";
   import { message, readableSize } from "~~/lib/browser";
 
-  const { id } = defineProps<{ id: string }>();
+  const { id } = useToolPanel();
 
   const input = ref(
     id === "mock"

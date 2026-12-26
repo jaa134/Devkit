@@ -1,5 +1,5 @@
 import type { InjectionKey } from "vue";
-import { tools } from "~~/lib/catalog";
+import { toolsById } from "~~/lib/catalog";
 import { fileTargets, textTargets } from "~~/lib/transfer";
 
 type Delivery = { id: string; files: File[]; secondary: boolean };
@@ -29,7 +29,7 @@ function createWorkspace(go: (dest: string) => void, active: () => string | unde
     const entry = pending.value;
     if (!entry) return [];
     const ids = entry.text === undefined ? fileTargets(entry.files) : textTargets(entry.files[0]!.name, entry.text);
-    return ids.filter((id) => id !== entry.origin).map((id) => tools.find((t) => t.id === id)!);
+    return toolsById(ids.filter((id) => id !== entry.origin));
   });
 
   function routeText(text: string, name = "snippet.txt", origin?: string) {
@@ -210,7 +210,6 @@ function createWorkspace(go: (dest: string) => void, active: () => string | unde
 }
 
 const workspaceKey: InjectionKey<ReturnType<typeof createWorkspace>> = Symbol("workspace");
-const panelKey: InjectionKey<boolean> = Symbol("secondary");
 
 export function installWorkspace(go: (dest: string) => void, active: () => string | undefined) {
   const shared = createWorkspace(go, active);
@@ -219,18 +218,14 @@ export function installWorkspace(go: (dest: string) => void, active: () => strin
 }
 
 export function useWorkspace() {
-  return inject(workspaceKey)!;
-}
-
-export function markPanel(secondary: boolean) {
-  provide(panelKey, secondary);
+  const workspace = inject(workspaceKey);
+  if (!workspace) throw new Error("Workspace controls require installWorkspace in the app shell.");
+  return workspace;
 }
 
 export function useIncoming(run: (files: File[]) => unknown) {
   const shared = useWorkspace();
-  const secondary = inject(panelKey, false);
-  const id = inject<string>("tool-id");
-  const tab = inject<string>("tab-id");
+  const { id, tab, secondary } = useToolPanel();
 
   watch(
     shared.delivery,

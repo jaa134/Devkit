@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import { convertCase, cases, slug, entities, lorem } from "~~/lib/text";
 
-  const { id } = defineProps<{ id: string }>();
+  const { id } = useToolPanel();
   const input = ref("");
   const mode = ref("camelCase");
   const lines = ref("Ascending");

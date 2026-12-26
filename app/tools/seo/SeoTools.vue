@@ -3,7 +3,7 @@
   import { escaped, sitemap, webURL, headings } from "~~/lib/web";
   import { message } from "~~/lib/browser";
 
-  const { id } = defineProps<{ id: string }>();
+  const { id } = useToolPanel();
 
   const input = ref(
     id === "sitemap"
