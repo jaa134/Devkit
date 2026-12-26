@@ -111,8 +111,9 @@ test("image inputs export a resized PNG and support crop, compression and palett
   await open();
   const width = page.getByLabel("Width (px)", { exact: true });
   await width.fill("320");
-  await width.press("Tab");
   await expect(page.getByLabel("Height (px)", { exact: true })).toHaveValue("160");
+  await width.press("Tab");
+  await expect(width).toHaveValue("320");
   await expect(page.locator(".bench")).toContainText("320 × 160");
   const ready = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download PNG" }).click();

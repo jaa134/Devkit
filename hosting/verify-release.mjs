@@ -14,6 +14,9 @@ const staticFiles = new Set([
   "release.json",
   "sw.js",
   "notices.txt",
+  "mark.svg",
+  "robots.txt",
+  "sitemap.xml",
   "favicon.svg",
   "favicon.ico",
   "favicon-16x16.png",
@@ -21,11 +24,17 @@ const staticFiles = new Set([
   "favicon-48x48.png",
   "apple-touch-icon.png",
   "icons/pinned-tab.svg",
+  "icons/apple-touch-icon-120.png",
+  "icons/apple-touch-icon-152.png",
+  "icons/apple-touch-icon-167.png",
   "icons/icon-192.png",
   "icons/icon-512.png",
+  "icons/maskable-192.png",
   "icons/maskable-512.png",
   "site.webmanifest",
   "social-preview.png",
+  "social-wide.png",
+  "social-square.png",
 ]);
 
 const files = new Set();
@@ -100,6 +109,7 @@ if (live) {
       "apple-touch-icon.png",
       "site.webmanifest",
       "social-preview.png",
+      ...["social-wide.png", "social-square.png", "robots.txt", "sitemap.xml"].filter((path) => files.has(path)),
     ],
   });
 }

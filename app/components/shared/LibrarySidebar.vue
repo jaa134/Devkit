@@ -39,7 +39,7 @@
       @click="go('all')"
     >
       <img
-        src="/favicon.svg"
+        src="/mark.svg"
         width="36"
         height="36"
         alt=""

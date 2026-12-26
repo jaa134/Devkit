@@ -1,4 +1,9 @@
 import { readFile, writeFile } from "node:fs/promises";
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+import { Braces, ImageDown, SwatchBook } from "@lucide/vue";
+import { h } from "vue";
+import { renderToString } from "vue/server-renderer";
 import { chromium } from "@playwright/test";
 
 // Retain the flat, high-contrast logo at tab sizes. ICO stores the same PNGs in a single directory.
@@ -22,9 +27,25 @@ function faviconBundle(images) {
   return Buffer.concat([header, ...images]);
 }
 
-function launcherIcon(logo, maskable = false) {
-  const scale = maskable ? 8.7 : 10.5;
-  return `<svg viewBox="0 0 512 512"><rect width="512" height="512" rx="${maskable ? 0 : 100}" fill="#101116"/><g transform="translate(256 256) scale(${scale}) translate(-18 -18)">${logo}</g></svg>`;
+async function shareCards(page) {
+  await page.goto(pathToFileURL(resolve("scripts/social-preview.html")).href);
+  const icons = await Promise.all([ImageDown, SwatchBook, Braces].map((icon) => renderToString(h(icon))));
+
+  await page.evaluate(async (symbols) => {
+    document.querySelectorAll("li").forEach((row, index) => row.insertAdjacentHTML("afterbegin", symbols[index]));
+    await document.fonts.ready;
+    if (!document.fonts.check("600 100px Outfit")) throw Error("The preview font failed to load.");
+    await document.querySelector("img").decode();
+  }, icons);
+
+  for (const [name, width, height] of [
+    ["social-wide", 1200, 630],
+    ["social-square", 1200, 1200],
+    ["social-preview", 1280, 640],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.screenshot({ path: "public/" + name + ".png" });
+  }
 }
 
 const browser = await chromium.launch();
@@ -34,7 +55,7 @@ try {
 
   async function render(svg, size, path) {
     await page.setViewportSize({ width: size, height: size });
-    await page.setContent(`<style>body{margin:0}svg{display:block;width:100%}</style>${svg}`);
+    await page.setContent(`<style>body{margin:0}svg{display:block;width:100%;height:100%}</style>${svg}`);
     return page.screenshot({ path, omitBackground: true });
   }
 
@@ -47,25 +68,24 @@ try {
 
   await writeFile("public/favicon.ico", faviconBundle(images));
 
-  const logo = favicon.replace(/<svg[^>]*>|<\/svg>/g, "");
-  const icon = launcherIcon(logo);
-  await render(icon, 180, "public/apple-touch-icon.png");
-  await render(icon, 192, "public/icons/icon-192.png");
-  await render(icon, 512, "public/icons/icon-512.png");
-  await render(launcherIcon(logo, true), 512, "public/icons/maskable-512.png");
+  // iOS applies its own rounded corners. Keep the mark inside Android’s safe circle.
+  const square = favicon.replace(/ rx="[^"]+"/, "");
+  const apple = square.replace("<path ", '<path transform="translate(2 2) scale(.875)" ');
+  const maskable = square.replace("<path ", '<path transform="translate(4.8 4.8) scale(.7)" ');
+  const pinned = favicon.replace(/ {2}<rect.*\n/, "").replace(/fill="[^"]+"/, 'fill="black"');
+  await writeFile("public/icons/pinned-tab.svg", pinned);
 
-  const font = Buffer.from(
-    await readFile("node_modules/@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2"),
-  ).toString("base64");
+  for (const size of [120, 152, 167, 180]) {
+    const name = size === 180 ? "apple-touch-icon" : "icons/apple-touch-icon-" + size;
+    await render(apple, size, "public/" + name + ".png");
+  }
 
-  await page.setViewportSize({ width: 1280, height: 640 });
+  for (const size of [192, 512]) {
+    await render(favicon, size, "public/icons/icon-" + size + ".png");
+    await render(maskable, size, "public/icons/maskable-" + size + ".png");
+  }
 
-  await page.setContent(
-    `<style>@font-face{font-family:outfit;src:url(data:font/woff2;base64,${font})}body{margin:0;background:#101116;color:#f5f5fc;font:44px outfit;display:grid;place-items:center;height:100vh;text-align:center}b{display:flex;align-items:center;gap:22px;font-size:110px;letter-spacing:-4px}svg{width:104px;height:104px}span{color:#aaa9bc}</style><div><b>${favicon} Devkit</b><span>Frontend Toolkit</span></div>`,
-  );
-
-  await page.evaluate(() => document.fonts.ready);
-  await page.screenshot({ path: "public/social-preview.png" });
+  await shareCards(page);
 } finally {
   await browser.close();
 }

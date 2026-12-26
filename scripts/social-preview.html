@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Devkit link preview</title>
+    <style>
+      @font-face {
+        font-family: Outfit;
+        src: url("../node_modules/@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2");
+      }
+      body {
+        margin: 0;
+        height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: space-evenly;
+        background: radial-gradient(ellipse at top left, #27213f, transparent 64%), #0d0f14;
+        color: #f2f2f4;
+        font-family: Outfit, sans-serif;
+      }
+      h1 {
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 2vw;
+        font-size: 10vw;
+        font-weight: 630;
+        line-height: 1.08;
+        letter-spacing: -0.05em;
+      }
+      img {
+        width: 8vw;
+      }
+      p {
+        margin: 1.4vw 0 0;
+        color: #c8c2e4;
+        font-size: 3.9vw;
+        letter-spacing: -0.025em;
+      }
+      ul {
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 1.3vw;
+        width: 39vw;
+      }
+      li {
+        display: flex;
+        align-items: center;
+        gap: 1.8vw;
+        padding: 1.7vw;
+        border-radius: 1.6vw;
+        background: #191c25;
+        border: 2px solid #303540;
+        font-size: 2.65vw;
+        font-weight: 520;
+        letter-spacing: -0.02em;
+      }
+      svg {
+        width: 3.2vw;
+        height: 3.2vw;
+        border-radius: 1vw;
+        padding: 1.1vw;
+        color: var(--tone);
+        background: color-mix(in srgb, var(--tone) 11%, #191c25);
+      }
+      @media (max-aspect-ratio: 4/3) {
+        body {
+          flex-direction: column;
+          justify-content: center;
+          gap: 7vw;
+        }
+        h1 {
+          justify-content: center;
+          font-size: 13vw;
+        }
+        img {
+          width: 10vw;
+        }
+        p {
+          font-size: 5.3vw;
+          text-align: center;
+        }
+        ul {
+          width: 63vw;
+          gap: 2vw;
+        }
+        li {
+          padding: 2.6vw;
+          font-size: 4.2vw;
+          gap: 3vw;
+        }
+        svg {
+          width: 5vw;
+          height: 5vw;
+          padding: 1.8vw;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>
+        <img
+          src="../public/favicon.svg"
+          alt=""
+        />Devkit
+      </h1>
+      <p>100 frontend tools</p>
+    </header>
+    <ul>
+      <li style="--tone: #c5b8ff">Image Compressor</li>
+      <li style="--tone: #f7a3d1">Palette Generator</li>
+      <li style="--tone: #92baff">JSON Formatter</li>
+    </ul>
+  </body>
+</html>

@@ -14,6 +14,10 @@ for (const [name, width, height] of [
       await Promise.all([...document.images].map((image) => image.decode()));
     });
 
-    await expect(page).toHaveScreenshot(name + ".png", { animations: "disabled", maxDiffPixelRatio: 0.015 });
+    // Chromium rasterizes the same bundled fonts differently on macOS and Linux.
+    await expect(page).toHaveScreenshot([process.platform, name + ".png"], {
+      animations: "disabled",
+      maxDiffPixelRatio: 0.015,
+    });
   });
 }

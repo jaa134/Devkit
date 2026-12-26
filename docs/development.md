@@ -58,8 +58,12 @@ The [release writer](../hosting/write-release.mjs) uses the Nuxt build ID and ge
 
 Run `npm run format` to apply Prettier and the shared ESLint spacing rules. Use `npm run check` to run all standard checks. Deployment tests create temporary local Git remotes. The browser tests serve the existing generated site on port 4387, separate from the manual preview on 4386.
 
-To include the desktop and mobile screenshot comparisons locally, run `DEVKIT_VISUAL=1 npm run test:e2e` after building. Review intended visual changes before updating the baselines with `DEVKIT_VISUAL=1 npm run test:e2e -- --project=visual --update-snapshots`. CI enables visual comparisons automatically.
+Chromium renders fonts differently on macOS and Linux. Each platform has [its own reviewed screenshots](../tests/visual/baselines/). CI uses the pinned Linux Playwright image. To include desktop and mobile comparisons locally, run `DEVKIT_VISUAL=1 npm run test:e2e` after building. Review intended visual changes before updating the baselines with `DEVKIT_VISUAL=1 npm run test:e2e -- --project=visual --update-snapshots`. CI enables visual comparisons automatically.
 
 ## Brand files
 
-Edit [favicon.svg](../public/favicon.svg), the [pinned tab icon](../public/icons/pinned-tab.svg) and [web manifest](../public/site.webmanifest) as needed. Run `npm run icons` with Playwright Chromium installed to regenerate the PNGs, multi-size ICO and social preview. Keep the public file list in [verify-release.mjs](../hosting/verify-release.mjs) consistent with the static assets.
+The sidebar uses [mark.svg](../public/mark.svg). Edit [favicon.svg](../public/favicon.svg) for the high-contrast tab icon and [the preview layout](../scripts/social-preview.html) for link cards. Run `npm run icons` with Playwright Chromium installed to rebuild the ICO, PNGs, Safari pinned tab and sharing images.
+
+[Nuxt](../nuxt.config.ts) links the Apple touch icons, manifest and sharing cards. [The manifest](../public/site.webmanifest) lists regular and maskable app icons. Keep the public file list in [verify-release.mjs](../hosting/verify-release.mjs) consistent with these assets.
+
+[robots.txt](../public/robots.txt) points to [sitemap.xml](../public/sitemap.xml). The sitemap contains the canonical homepage because tools use URL fragments on that page.

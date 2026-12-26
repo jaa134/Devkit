@@ -143,11 +143,14 @@
 
   function dimension(key: "width" | "height" | "x" | "y", e: Event) {
     const input = e.target as HTMLInputElement;
+    // Keep valid edits through an asynchronous preview refresh, even before blur.
+    if (e.type === "input" && (!input.validity.valid || !Number.isFinite(input.valueAsNumber))) return;
+
     const rect = bounds.value;
     if (key === "x" || key === "y")
       rect[key] = limit(input.valueAsNumber, key === "x" ? w.value - rect.width : h.value - rect.height, 0);
     else resize(key, input.valueAsNumber);
-    input.value = String(rect[key]);
+    if (e.type === "change") input.value = String(rect[key]);
   }
 
   function percentage(e: Event) {
@@ -368,6 +371,7 @@
                     type="number"
                     min="1"
                     :value="bounds.width"
+                    @input="dimension('width', $event)"
                     @change="dimension('width', $event)"
                 /></label>
                 <label
@@ -375,6 +379,7 @@
                     type="number"
                     min="1"
                     :value="bounds.height"
+                    @input="dimension('height', $event)"
                     @change="dimension('height', $event)"
                 /></label>
               </div>
@@ -387,6 +392,7 @@
                     type="number"
                     min="0"
                     :value="bounds.x"
+                    @input="dimension('x', $event)"
                     @change="dimension('x', $event)"
                 /></label>
                 <label
@@ -394,6 +400,7 @@
                     type="number"
                     min="0"
                     :value="bounds.y"
+                    @input="dimension('y', $event)"
                     @change="dimension('y', $event)"
                 /></label>
               </div>
