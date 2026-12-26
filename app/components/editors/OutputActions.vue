@@ -2,7 +2,11 @@
   import { Download, Send, Bookmark } from "@lucide/vue";
   import { download } from "~~/lib/shared/files";
 
-  const { saveAs, routeText } = useWorkspace();
+  const {
+    snippets: { saveAs },
+    transfers: { routeText },
+  } = useWorkspace();
+
   const { id } = useToolPanel();
   const props = defineProps<{ text: string; title?: string; file?: string }>();
   usePublishedOutput(() => ({ text: props.text, file: props.file || "result.txt" }));

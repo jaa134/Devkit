@@ -1,22 +1,10 @@
 <script setup lang="ts">
   import { X, Trash2, Pencil, Undo2, ArrowRight } from "@lucide/vue";
 
-  const {
-    saved,
-    dialog,
-    title,
-    body,
-    history,
-    store,
-    error,
-    search,
-    editing,
-    draft,
-    removed,
-    remove,
-    undoRemove,
-    routeText,
-  } = useWorkspace();
+  const { saved, dialog, title, body, history, store, error, search, editing, draft, removed, remove, undoRemove } =
+    useWorkspace().snippets;
+
+  const { routeText } = useWorkspace().transfers;
 
   const nameInput = ref<HTMLInputElement>();
 

@@ -3,7 +3,17 @@
   import { tools, categories } from "~~/lib/catalog";
   import { message } from "~~/lib/shared/files";
 
-  const { primary, partner, remember, tabs, editors, notice, mode, show } = useWorkspace();
+  const {
+    primary,
+    partner,
+    snippets: { remember },
+    tabs,
+    editors,
+    notice,
+    mode,
+    show,
+  } = useWorkspace();
+
   const { editor, output, indent } = editors;
   const { focus } = tabs;
   const newTab = mode.value === "tabs";

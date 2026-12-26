@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import { Check, Copy } from "@lucide/vue";
 
-  const { remember } = useWorkspace();
+  const { remember } = useWorkspace().snippets;
   const props = defineProps<{ text: string; label?: string }>();
   const state = ref("");
   let timer: ReturnType<typeof setTimeout>;

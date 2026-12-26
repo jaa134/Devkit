@@ -3,7 +3,7 @@
   import { tools, toolById, type ToolId } from "~~/lib/catalog";
 
   const { shortcut, dialog } = useLibrary();
-  const { saved } = useWorkspace();
+  const { saved } = useWorkspace().snippets;
   const sortedTools = [...tools].sort((a, b) => a.title.localeCompare(b.title, "en"));
   const combo = ref("P");
   const destination = ref<ToolId>("pretty");

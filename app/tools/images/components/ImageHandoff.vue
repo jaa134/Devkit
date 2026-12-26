@@ -2,7 +2,11 @@
   import { ArrowRight, PanelRight } from "@lucide/vue";
   import { tools } from "~~/lib/catalog";
 
-  const { send, partner } = useWorkspace();
+  const {
+    transfers: { send },
+    partner,
+  } = useWorkspace();
+
   const { blob, id } = defineProps<{ blob: Blob | undefined; id: string }>();
 
   const destinations = tools.filter(

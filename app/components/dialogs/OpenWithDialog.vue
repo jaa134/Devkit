@@ -1,7 +1,8 @@
 <script setup lang="ts">
   import { X, PanelRight } from "@lucide/vue";
 
-  const { choices, receive, drag, pending, primary, partner, alongside } = useWorkspace();
+  const { drag, primary, partner, transfers } = useWorkspace();
+  const { choices, receive, pending, alongside } = transfers;
   const choose = ref<HTMLDialogElement>();
 
   watch(pending, (p) => {

@@ -2,7 +2,7 @@
   import { Menu, Search, X, Bookmark, LayoutGrid, BookOpen } from "@lucide/vue";
 
   const { menu, input, query, searchKey, clearSearch, shortcut, isResources, go } = useLibrary();
-  const { dialog: workspaceDialog } = useWorkspace();
+  const { dialog: workspaceDialog } = useWorkspace().snippets;
 
   function resetSearch() {
     clearSearch();
