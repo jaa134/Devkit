@@ -9,14 +9,15 @@ async function holdIntro(page: Page) {
   return intro;
 }
 
-test("the library intro plays once and leaves the dashboard ready", async ({ page }) => {
+test("the library intro plays on first load and replays on refresh", async ({ page }) => {
   await page.goto("/", { waitUntil: "commit" });
   const intro = page.locator(".intro");
   await expect(intro).toBeVisible();
   await expect(intro).toBeHidden();
   await expect(page.locator(".app")).toHaveAttribute("data-ready", "true");
-  await page.reload();
-  expect(await intro.isVisible()).toBe(false);
+  await page.reload({ waitUntil: "commit" });
+  await expect(intro).toBeVisible();
+  await expect(intro).toBeHidden();
 });
 
 test("the logo stays in view in narrow, short and wide windows", async ({ page }) => {
@@ -51,10 +52,13 @@ test("clicking the intro does not open a tool underneath", async ({ page }) => {
   await expect(page.locator(".open-tool").first()).toBeVisible();
 });
 
-test("direct links bypass the intro", async ({ page }) => {
+test("direct links and returning from a tool bypass the intro", async ({ page }) => {
   await page.goto("/#json");
   expect(await page.locator(".intro").isVisible()).toBe(false);
   await expect(page.locator("h1")).toHaveText("JSON Formatter");
+  await page.locator(".back").click();
+  await expect(page.locator(".open-tool").first()).toBeVisible();
+  expect(await page.locator(".intro").isVisible()).toBe(false);
 });
 
 test("reduced motion bypasses the intro", async ({ page }) => {
