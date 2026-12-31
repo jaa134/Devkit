@@ -49,6 +49,7 @@
       @click.prevent="content?.focus()"
       >Skip to content</a
     >
+    <AppIntro />
     <AppSidebar />
     <div class="shell">
       <AppHeader />
