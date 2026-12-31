@@ -1,9 +1,0 @@
-import{_ as k}from"./CG58uz0C.js";import{d as x,z as n,A as l,D as V,k as a,K as m,B as e,G as c,C as o,I as h,S as C,F as g,H as f,N as B,i as N,l as _,P as w,_ as I}from"./DpYkpxz7.js";import{v as S}from"./C-H09MyR.js";import{u as U}from"./CB9SEKmi.js";import"./BhAddyKD.js";import"./hz2TjXVJ.js";import"./CdBU39WU.js";import"./CE1G-McA.js";const D={class:"twin"},E={class:"stack"},F={class:"row apart"},M={class:"inline"},P={tabindex:"0",class:"scroll"},T=x({__name:"CssVariables",setup(j){const r=U(`:root {
-  --accent: #baabff;
-  --space: 8px;
-}
-.card {
-  --accent: teal;
-  color: var(--accent);
-  background: var(--surface);
-}`),i=N(!1),p=_(()=>{try{return{variables:S(r.value)}}catch(u){return{error:w(u)}}}),d=_(()=>p.value.variables?.filter(u=>!i.value||u.status!=="Used"));return(u,t)=>{const b=k;return n(),l("div",D,[V(b,{modelValue:a(r),"onUpdate:modelValue":t[0]||(t[0]=s=>m(r)?r.value=s:null),title:"Stylesheet",accept:".css,.txt",problem:a(p).error},null,8,["modelValue","problem"]),e("div",E,[a(d)?(n(),l(c,{key:0},[e("div",F,[e("strong",null,o(a(d).length)+" variables",1),e("label",M,[h(e("input",{"onUpdate:modelValue":t[1]||(t[1]=s=>m(i)?i.value=s:null),type:"checkbox"},null,512),[[C,a(i)]]),t[2]||(t[2]=g("Issues only",-1))])]),e("div",P,[e("table",null,[t[3]||(t[3]=e("thead",null,[e("tr",null,[e("th",null,"Property"),e("th",null,"Uses"),e("th",null,"Status")])],-1)),e("tbody",null,[(n(!0),l(c,null,f(a(d),s=>(n(),l("tr",{key:s.key},[e("td",null,[e("code",null,o(s.key),1),(n(!0),l(c,null,f(s.definitions,(v,y)=>(n(),l("p",{key:y,class:"note"},o(v),1))),128))]),e("td",null,o(s.uses),1),e("td",null,o(s.status),1)]))),128))])])]),t[4]||(t[4]=e("p",{class:"note"}," Counts references in this stylesheet. Multiple definitions may be intentional overrides in different scopes. ",-1))],64)):B("",!0)])])}}}),q=Object.assign(I(T,[["__scopeId","data-v-f11657f9"]]),{__name:"CssVariables"});export{q as default};

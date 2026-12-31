@@ -1,0 +1,5 @@
+import{_ as u}from"./oz8aAHNl.js";import{_ as d}from"./C746iPUZ.js";import{_ as f}from"./BsVTjybc.js";import{u as v}from"./DcLjoNEX.js";import{u as h}from"./kKSn4coe.js";import{d as x,z as r,A as a,B as l,D as o,K as w,k as e,C as k,N as P,_ as V}from"./Cu3YzE0j.js";import"./BJBL7gRG.js";import"./Bm9G6rv6.js";import"./YfrIx5Ng.js";import"./B4u1Yhr8.js";import"./BOmpYb-j.js";const B={class:"stack"},j={class:"twin"},y={class:"stack"},H={key:0,class:"error",role:"alert"},N=x({__name:"HtmlPreview",setup(b){const t=v(`<style>
+  h1 { color: #bd9fff; }
+</style>
+<h1>Hello, world!</h1>
+<p>Edit the markup to preview it here.</p>`),{error:s,result:m}=h(t,()=>t.value);return(C,n)=>{const _=u,i=d,p=f;return r(),a("div",B,[l("div",j,[o(_,{modelValue:e(t),"onUpdate:modelValue":n[0]||(n[0]=c=>w(t)?t.value=c:null),title:"Input",accept:".txt,.json,.html,.js,.ts,.css,.jsx,.tsx,.md"},null,8,["modelValue"]),l("div",y,[o(i,{input:e(t),extension:"html"},null,8,["input"]),o(p,{html:e(m)},null,8,["html"])])]),e(s)?(r(),a("p",H,k(e(s)),1)):P("",!0)])}}}),T=Object.assign(V(N,[["__scopeId","data-v-2d4aba60"]]),{__name:"HtmlPreview"});export{T as default};

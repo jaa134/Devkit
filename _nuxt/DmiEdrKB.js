@@ -1,0 +1,1 @@
+import{l as s,P as n,i as a}from"./Cu3YzE0j.js";import{u as c}from"./DcLjoNEX.js";function m(r){const e=c(""),t=a(!1),u=s(()=>{try{return{text:e.value?r(e.value,t.value):"",error:""}}catch(o){return{text:"",error:n(o)}}});return{input:e,decode:t,result:u}}export{m as u};
